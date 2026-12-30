@@ -283,9 +283,9 @@ export function HomeFrostPlanner() {
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-6 sm:px-6 sm:pt-10">
       {/* Hero Header */}
       <div className="max-w-3xl">
-        <div className="no-print mb-3 inline-flex items-center gap-2 rounded-full border border-[#cfe0d5] bg-[#ebf3ee] px-3 py-1 text-xs font-semibold text-[#1e4d3b]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>40,283 US ZIP Codes · USDA 2023 + NOAA 1991–2020 Data</span>
+        <div className="no-print mb-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#ebf3ee] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#1e4d3b] sm:gap-2 sm:px-3 sm:text-xs">
+          <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>40,283 US ZIPs · USDA 2023 + NOAA Data</span>
         </div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#1a241e] sm:text-5xl sm:leading-[1.1]">
           Last Frost Date by ZIP Code &amp; 2027 Seed Starting Schedule
@@ -307,7 +307,7 @@ export function HomeFrostPlanner() {
               e.preventDefault();
               void handleLookup(zipInput, "form");
             }}
-            className="lg:col-span-6"
+            className="lg:col-span-7"
           >
             <label
               htmlFor="zip-code-input"
@@ -343,8 +343,8 @@ export function HomeFrostPlanner() {
                 <span>{loading ? "Checking…" : "Look Up"}</span>
               </button>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-[#647068]">Quick examples:</span>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
+              <span className="shrink-0 text-xs text-[#647068]">Examples:</span>
               {EXAMPLE_ZIPS.map((ex) => {
                 const isActive = activeZip === ex.zip && !isCustomDate;
                 return (
@@ -352,7 +352,7 @@ export function HomeFrostPlanner() {
                     key={ex.zip}
                     type="button"
                     onClick={() => void handleLookup(ex.zip, "chip")}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                    className={`cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition sm:text-xs ${
                       isActive
                         ? "border-[#1e4d3b] bg-[#1e4d3b] text-white"
                         : "border-[#dcd3c2] bg-[#faf7f0] text-[#324037] hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
@@ -366,7 +366,7 @@ export function HomeFrostPlanner() {
           </form>
 
           {/* Manual Frost Date Override */}
-          <div className="border-t border-[#ece5d8] pt-4 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          <div className="border-t border-[#ece5d8] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="manual-frost-date"
@@ -515,44 +515,44 @@ export function HomeFrostPlanner() {
               </p>
             </div>
 
-            <div className="no-print flex flex-wrap items-center gap-2">
+            <div className="no-print flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
               <button
                 type="button"
                 onClick={handleDownloadIcs}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1e4d3b] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#163b2d]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1e4d3b] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#163b2d]"
               >
-                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Download .ics Calendar
               </button>
               <button
                 type="button"
                 onClick={handlePrintPdf}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#cfc6b4] bg-[#faf7f0] px-3.5 py-2.5 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-[#faf7f0] px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Print / Save PDF
               </button>
               <button
                 type="button"
                 onClick={handleDownloadCsv}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#cfc6b4] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Download CSV
               </button>
               <button
                 type="button"
                 onClick={() => void handleCopySchedule()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#cfc6b4] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
                 {copiedNotice ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#1e4d3b]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#1e4d3b]" aria-hidden="true" />
                     Copied!
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Copy Schedule
                   </>
                 )}
@@ -649,9 +649,9 @@ export function HomeFrostPlanner() {
 
           {/* Horizontal Timeline Matrix (Screen) */}
           <div className="no-print mt-4 overflow-x-auto">
-            <div className="min-w-[780px]">
+            <div className="min-w-[820px]">
               {/* Month Header */}
-              <div className="grid grid-cols-[240px_1fr] items-center border-b border-[#e5dfd2] pb-2 text-xs font-semibold text-[#5a665e]">
+              <div className="grid grid-cols-[280px_1fr] items-center border-b border-[#e5dfd2] pb-2 text-xs font-semibold text-[#5a665e]">
                 <div className="pr-3">Crop &amp; Planting Dates</div>
                 <div className="grid grid-cols-10 text-center">
                   {MONTHS.map((m) => (
@@ -687,7 +687,7 @@ export function HomeFrostPlanner() {
                     return (
                       <div
                         key={item.crop.id}
-                        className={`grid grid-cols-[240px_1fr] items-center py-2.5 transition ${
+                        className={`grid grid-cols-[280px_1fr] items-center py-2.5 transition ${
                           checked ? "bg-white" : "bg-[#fcfbf8]/70 opacity-75"
                         }`}
                       >
@@ -725,15 +725,21 @@ export function HomeFrostPlanner() {
                                 {item.crop.frostTolerance}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11px] leading-snug text-[#5a665e]">
-                              {item.startIndoors
-                                ? `Indoors: ${formatDateRange(item.startIndoors.start, item.startIndoors.end)}`
-                                : item.directSow
-                                  ? `Direct sow: ${formatDateRange(item.directSow.start, item.directSow.end)}`
-                                  : ""}
-                              {item.transplant
-                                ? ` · Out: ${formatDateRange(item.transplant.start, item.transplant.end)}`
-                                : ""}
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-snug text-[#5a665e]">
+                              {item.startIndoors ? (
+                                <span className="whitespace-nowrap">
+                                  Indoors: {formatDateRange(item.startIndoors.start, item.startIndoors.end)}
+                                </span>
+                              ) : item.directSow ? (
+                                <span className="whitespace-nowrap">
+                                  Direct sow: {formatDateRange(item.directSow.start, item.directSow.end)}
+                                </span>
+                              ) : null}
+                              {item.transplant && (
+                                <span className="whitespace-nowrap">
+                                  · Out: {formatDateRange(item.transplant.start, item.transplant.end)}
+                                </span>
+                              )}
                             </p>
                           </div>
                         </div>

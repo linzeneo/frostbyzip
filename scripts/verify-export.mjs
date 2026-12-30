@@ -176,6 +176,8 @@ if (fs.existsSync(sitemapPath)) {
 
 assert(fs.existsSync(path.join(OUT_DIR, "ads.txt")), "Missing out/ads.txt");
 assert(fs.existsSync(path.join(OUT_DIR, "og-image.svg")), "Missing out/og-image.svg");
+assert(fs.existsSync(path.join(OUT_DIR, "404.html")), "Missing out/404.html for Cloudflare Pages");
+assert(fs.existsSync(path.join(OUT_DIR, "_headers")), "Missing out/_headers for Cloudflare Pages");
 
 // 3. Verify sharded ZIP data in out/data/zips/0..9.json
 let totalZips = 0;

@@ -146,11 +146,11 @@ export function PlantingCalendarTool() {
       {/* Zone Selector Card */}
       <section className="no-print rounded-2xl border border-[#dfd7c7] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#526057]">
               Select USDA 2023 Hardiness Zone (3a – 10b)
             </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="USDA Hardiness Zones">
+            <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-nowrap" role="group" aria-label="USDA Hardiness Zones">
               {MAIN_CALENDAR_ZONES.map((zone) => {
                 const active = selectedZone === zone;
                 return (
@@ -158,7 +158,7 @@ export function PlantingCalendarTool() {
                     key={zone}
                     type="button"
                     onClick={() => handleZonePick(zone)}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                       active
                         ? "border-[#1e4d3b] bg-[#1e4d3b] text-white"
                         : "border-[#d8d0bf] bg-[#faf7f0] text-[#2d3831] hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
@@ -171,7 +171,7 @@ export function PlantingCalendarTool() {
             </div>
           </div>
 
-          <form onSubmit={handleZipLookup} className="w-full lg:w-72">
+          <form onSubmit={handleZipLookup} className="w-full shrink-0 lg:w-64">
             <label
               htmlFor="calendar-zip-input"
               className="block text-xs font-semibold uppercase tracking-wider text-[#526057]"
