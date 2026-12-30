@@ -1,0 +1,164 @@
+import { SITE_SLUG } from "./site";
+
+export type AnalyticsEventName =
+  | "tool_start"
+  | "tool_complete"
+  | "tool_error"
+  | "result_download"
+  | "result_copy"
+  | "faq_expand"
+  | "cta_click";
+
+export type CookieConsentStatus = "accepted" | "essential" | null;
+
+export interface UtmParams {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+}
+
+export interface AnalyticsEventParams {
+  tool_name?: string;
+  success?: boolean;
+  error_code?: string;
+  latency_ms?: number;
+  format?: "ics" | "pdf" | "csv";
+  label?: string;
+  crop?: string;
+  zone?: string;
+  zip_prefix?: string;
+  [key: string]: string | number | boolean | undefined;
+}
+
+export interface RecordedAnalyticsEvent extends AnalyticsEventParams {
+  event: AnalyticsEventName;
+  timestamp: string;
+  site_slug: string;
+  page_path: string;
+  device: "mobile" | "tablet" | "desktop";
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+}
+
+export const CONSENT_STORAGE_KEY = "fbz_cookie_consent_v1";
+export const UTM_STORAGE_KEY = "fbz_utm_params_v1";
+const MAX_BUFFER_EVENTS = 100;
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
+    clarity?: (...args: unknown[]) => void;
+    __fbzEvents?: RecordedAnalyticsEvent[];
+  }
+}
+
+export function getConsentStatus(): CookieConsentStatus {
+  if (typeof window === "undefined") return null;
+  try {
+    const val = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (val === "accepted" || val === "essential") return val;
+  } catch {
+    // ignore storage restrictions
+  }
+  return null;
+}
+
+export function setConsentStatus(status: "accepted" | "essential"): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, status);
+    window.dispatchEvent(new CustomEvent("fbz:consent-change", { detail: status }));
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+export function detectDevice(): "mobile" | "tablet" | "desktop" {
+  if (typeof window === "undefined") return "desktop";
+  const w = window.innerWidth;
+  if (w < 640) return "mobile";
+  if (w < 1024) return "tablet";
+  return "desktop";
+}
+
+export function captureUtmParams(): UtmParams {
+  if (typeof window === "undefined") return {};
+
+  let stored: UtmParams = {};
+  try {
+    const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+    if (raw) stored = JSON.parse(raw) as UtmParams;
+  } catch {
+    // ignore
+  }
+
+  const search = new URLSearchParams(window.location.search);
+  const keys: Array<keyof UtmParams> = [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+  ];
+
+  let updated = false;
+  for (const key of keys) {
+    const val = search.get(key);
+    if (val) {
+      stored[key] = val;
+      updated = true;
+    }
+  }
+
+  if (updated) {
+    try {
+      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+      // ignore
+    }
+  }
+
+  return stored;
+}
+
+export function trackEvent(
+  eventName: AnalyticsEventName,
+  params: AnalyticsEventParams = {}
+): RecordedAnalyticsEvent {
+  const utm = captureUtmParams();
+  const pagePath =
+    typeof window !== "undefined" ? window.location.pathname : "/";
+
+  const payload: RecordedAnalyticsEvent = {
+    event: eventName,
+    timestamp: new Date().toISOString(),
+    site_slug: SITE_SLUG,
+    page_path: pagePath,
+    device: detectDevice(),
+    ...utm,
+    ...params,
+  };
+
+  if (typeof window !== "undefined") {
+    if (!Array.isArray(window.__fbzEvents)) {
+      window.__fbzEvents = [];
+    }
+    window.__fbzEvents.push(payload);
+    if (window.__fbzEvents.length > MAX_BUFFER_EVENTS) {
+      window.__fbzEvents.splice(0, window.__fbzEvents.length - MAX_BUFFER_EVENTS);
+    }
+
+    if (typeof window.gtag === "function" && getConsentStatus() === "accepted") {
+      const { event: _ev, timestamp: _ts, ...gtagProps } = payload;
+      window.gtag("event", eventName, gtagProps);
+    }
+  }
+
+  return payload;
+}

@@ -1,0 +1,57 @@
+{
+  "dataset": "2023 USDA Plant Hardiness Zone Map (PRISM / Oregon State University)",
+  "sourceUrl": "https://phzmapi.org/all.csv",
+  "totalZips": 40283,
+  "shards": [
+    {
+      "shard": 0,
+      "count": 3129,
+      "sizeKb": 39.9
+    },
+    {
+      "shard": 1,
+      "count": 4316,
+      "sizeKb": 54.8
+    },
+    {
+      "shard": 2,
+      "count": 4470,
+      "sizeKb": 56.7
+    },
+    {
+      "shard": 3,
+      "count": 4454,
+      "sizeKb": 57.4
+    },
+    {
+      "shard": 4,
+      "count": 4391,
+      "sizeKb": 55.7
+    },
+    {
+      "shard": 5,
+      "count": 4035,
+      "sizeKb": 51.2
+    },
+    {
+      "shard": 6,
+      "count": 4024,
+      "sizeKb": 51.1
+    },
+    {
+      "shard": 7,
+      "count": 4640,
+      "sizeKb": 59
+    },
+    {
+      "shard": 8,
+      "count": 2720,
+      "sizeKb": 34.6
+    },
+    {
+      "shard": 9,
+      "count": 4104,
+      "sizeKb": 53.4
+    }
+  ]
+}

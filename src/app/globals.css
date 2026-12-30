@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-parchment: #faf7f0;
+  --color-parchment-deep: #f2ece0;
+  --color-ink: #1a241e;
+  --color-ink-muted: #4b5850;
+  --color-forest: #1e4d3b;
+  --color-forest-hover: #163b2d;
+  --color-sage: #ebf3ee;
+  --color-terracotta: #b85627;
+  --color-border-warm: #dfd7c7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf7f0;
+    color: #1a241e;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #faf7f0;
+    color: #1a241e;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0.5in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-card {
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}

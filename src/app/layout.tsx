@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { JsonLd } from "@/components/JsonLd";
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/jsonld";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Last Frost Date by ZIP Code & 2027 Seed Schedule | FrostByZip",
+    template: "%s",
+  },
+  description:
+    "Look up your US last spring frost date by ZIP code, check your 2023 USDA hardiness zone, and build a 24-crop 2027 seed starting calendar.",
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  icons: {
+    icon: "/og-image.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1e4d3b",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${fraunces.variable} ${jakarta.variable}`}>
+      <body className="min-h-screen bg-[#faf7f0] text-[#1a241e] antialiased">
+        <JsonLd data={buildOrganizationJsonLd()} />
+        <JsonLd data={buildWebSiteJsonLd()} />
+        <AnalyticsScripts />
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </div>
+        <CookieConsentBanner />
+      </body>
+    </html>
+  );
+}

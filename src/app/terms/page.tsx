@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/jsonld";
+import { CONTACT_EMAIL, buildPageMetadata } from "@/lib/site";
+
+const PAGE_TITLE = "Terms of Use & Climate Data Disclaimer | FrostByZip";
+const PAGE_DESCRIPTION =
+  "Read FrostByZip terms of use and climate disclaimer. Historical frost dates are 30-year averages; always verify local 10-day weather forecasts.";
+
+export const metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  pathname: "/terms",
+});
+
+export default function TermsPage() {
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: PAGE_TITLE,
+          description: PAGE_DESCRIPTION,
+          pathname: "/terms",
+        })}
+      />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", pathname: "/" },
+          { name: "Terms of Use", pathname: "/terms" },
+        ])}
+      />
+
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#5a665e]">
+        <Link href="/" className="hover:text-[#1e4d3b] hover:underline">
+          Home
+        </Link>{" "}
+        / <span className="font-semibold text-[#1a241e]">Terms of Use</span>
+      </nav>
+
+      <h1 className="font-display text-3xl font-bold text-[#1a241e] sm:text-4xl">
+        Terms of Use &amp; Climate Data Disclaimer
+      </h1>
+      <p className="mt-2 text-xs font-medium text-[#647068]">
+        Effective Date: December 30, 2026 · Applies to frostbyzip.com
+      </p>
+
+      <div className="mt-6 space-y-6 rounded-2xl border border-[#dfd7c7] bg-white p-6 text-sm leading-relaxed text-[#3d4a42] sm:p-8 sm:text-base">
+        <section className="rounded-xl border border-[#f0d8c8] bg-[#fdf7f2] p-5">
+          <h2 className="font-display text-xl font-bold text-[#1a241e]">
+            Important Weather &amp; Frost Probability Disclaimer
+          </h2>
+          <p className="mt-2 text-[#46362c]">
+            All spring last frost dates, fall first frost dates, USDA Plant Hardiness Zones, and crop planting windows provided by FrostByZip are <strong>historical 30-year climate averages</strong>—not real-time weather forecasts. An average last spring frost date reflects roughly a 50% historical probability of a 32°F freeze occurring after that date. Local elevation, cold air drainage, coastal winds, and year-to-year weather swings can produce late freezes weeks after the historical average. <strong>Always verify your local 10-day weather forecast</strong> before transplanting frost-sensitive plants outdoors.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-[#1a241e]">
+            1. Informational Use Only
+          </h2>
+          <p className="mt-2">
+            FrostByZip provides gardening calculators, seed starting timelines, raised-bed soil estimators, and crop guides for general educational and home-gardening planning purposes. Content is provided &ldquo;as is&rdquo; without warranties of any kind, express or implied, including merchantability, accuracy, or fitness for commercial agricultural production.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-[#1a241e]">
+            2. Limitation of Liability
+          </h2>
+          <p className="mt-2">
+            FrostByZip and its contributors are not liable for crop loss, frost damage, seed failure, soil purchasing overages, or any direct or indirect damages resulting from reliance on historical frost estimates or calculator outputs.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-[#1a241e]">
+            3. Permitted Use &amp; Attribution
+          </h2>
+          <p className="mt-2">
+            You are welcome to download, print, and share your generated `.ics`, `.csv`, and PDF planting schedules for personal, classroom, or community-garden use. Automated scraping or bulk redistribution of FrostByZip&apos;s editorial crop guides without written permission is prohibited. Underlying USDA 2023 Plant Hardiness Zone Map data is public domain / produced by USDA ARS &amp; Oregon State University PRISM Climate Group.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-[#1a241e]">
+            4. Changes &amp; Contact
+          </h2>
+          <p className="mt-2">
+            We may update these Terms of Use as we add new tools or climate datasets. Questions can be directed to{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="font-semibold text-[#1e4d3b] underline"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
