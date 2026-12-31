@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Calendar, MapPin, RotateCcw, Search } from "lucide-react";
 import { CROP_BY_ID, calculateCropSchedule } from "@/lib/crops";
 import {
@@ -17,6 +17,8 @@ import { downloadTextFile, generateIcsCalendar } from "@/lib/exporters";
 import { trackEvent } from "@/lib/analytics";
 import { PLANNING_YEAR } from "@/lib/site";
 
+import { usePlanner } from "@/lib/planner-state";
+
 interface CropMiniCalculatorProps {
   cropId: string;
 }
@@ -26,15 +28,16 @@ const DEFAULT_DATES = getZoneDatesForYear("7b", PLANNING_YEAR);
 export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
   const crop = CROP_BY_ID[cropId];
   const [zipInput, setZipInput] = useState("10001");
-  const [activeZip, setActiveZip] = useState("10001");
-  const [activeZone, setActiveZone] = useState<UsdaZone>("7b");
-  const [baseFrostIso, setBaseFrostIso] = useState(DEFAULT_DATES.lastSpringFrostIso);
-  const [lastFrostIso, setLastFrostIso] = useState(DEFAULT_DATES.lastSpringFrostIso);
+  const planner = usePlanner();
+  const { zip: activeZip, zone: activeZone, lastFrostIso } = planner.plan;
+  const baseFrostIso = planner.dates.lastSpringFrostIso;
+  const setLastFrostIso = planner.setDate;
+  useEffect(() => setZipInput(activeZip), [activeZip]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const schedule = useMemo(
-    () => calculateCropSchedule(crop, lastFrostIso),
+    () => lastFrostIso ? calculateCropSchedule(crop, lastFrostIso) : null,
     [crop, lastFrostIso]
   );
 
@@ -59,10 +62,7 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
     setLoading(true);
     try {
       const res = await lookupZipFrostData(cleaned, PLANNING_YEAR);
-      setActiveZip(res.zip);
-      setActiveZone(res.zone);
-      setBaseFrostIso(res.lastSpringFrostIso);
-      setLastFrostIso(res.lastSpringFrostIso);
+      planner.applyLookup(res);
       trackEvent("tool_complete", {
         tool_name: `crop_calc_${crop.id}`,
         crop: crop.id,
@@ -84,10 +84,9 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
   };
 
   const handleDownloadIcs = () => {
+    if (!schedule) return;
     const ics = generateIcsCalendar([schedule], {
-      zip: activeZip,
-      zone: activeZone,
-      lastFrostIso,
+      ...planner.exportContext,
     });
     downloadTextFile(
       ics,
@@ -104,7 +103,7 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
   };
 
   return (
-    <section
+    <section data-clarity-mask="true"
       aria-label={`2027 ${crop.name} planting date calculator`}
       className="rounded-2xl border border-[#c9ddd0] bg-white p-5 shadow-[0_6px_28px_rgba(26,36,30,0.05)] sm:p-6"
     >
@@ -128,11 +127,11 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
                 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5a665e]"
                 aria-hidden="true"
               />
-              <input
+              <input data-clarity-mask="true"
                 id={`crop-zip-${crop.id}`}
                 type="text"
                 inputMode="numeric"
-                maxLength={5}
+                maxLength={32}
                 value={zipInput}
                 onChange={(e) => setZipInput(normalizeZipInput(e.target.value))}
                 placeholder="5-digit ZIP"
@@ -175,7 +174,7 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
               Last Frost Override
             </label>
             <div className="mt-1 flex items-center gap-1.5">
-              <input
+              <input data-clarity-mask="true"
                 id={`crop-date-${crop.id}`}
                 type="date"
                 value={lastFrostIso}
@@ -199,7 +198,7 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
               {lastFrostIso !== baseFrostIso && (
                 <button
                   type="button"
-                  onClick={() => setLastFrostIso(baseFrostIso)}
+                  onClick={() => planner.update({lastFrostIso: baseFrostIso, isCustom: false})}
                   aria-label="Reset frost date"
                   className="cursor-pointer rounded-lg border border-[#e6c3b2] bg-[#fdf3ee] p-2 text-[#9a3f15]"
                 >
@@ -217,6 +216,9 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
         </p>
       )}
 
+      <p className="mt-3 text-sm">{planner.source}. Climate normals are not a weather forecast.</p>
+      {!schedule && <p role="status">No reliable frost date. Set an explicit local planting date to generate a custom schedule.</p>}
+      {schedule && <>
       {/* Computed Crop Dates Grid */}
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[#dbeafe] bg-[#f0f6ff] p-4">
@@ -295,6 +297,7 @@ export function CropMiniCalculator({ cropId }: CropMiniCalculatorProps) {
           Add {crop.name} Dates to Calendar (.ics)
         </button>
       </div>
+      </>}
     </section>
   );
 }

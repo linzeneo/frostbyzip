@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { captureUtmParams, getConsentStatus, type CookieConsentStatus } from "@/lib/analytics";
+import { analyticsEnabled, analyticsPagePath, captureUtmParams, getConsentStatus, type CookieConsentStatus } from "@/lib/analytics";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || "";
@@ -37,7 +37,7 @@ export function AnalyticsScripts() {
   }, []);
 
   useEffect(() => {
-    if (consent !== "accepted") return;
+    if (consent !== "accepted" || !analyticsEnabled()) return;
 
     if (GA_ID) {
       window.dataLayer = window.dataLayer || [];
@@ -47,14 +47,14 @@ export function AnalyticsScripts() {
         };
       }
       window.gtag("js", new Date());
-      window.gtag("config", GA_ID, { anonymize_ip: true });
+      window.gtag("config", GA_ID, { anonymize_ip: true, page_location: window.location.origin + analyticsPagePath(), page_referrer: "", send_page_view: true });
       injectScriptOnce(
         "fbz-ga4-script",
         `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`
       );
     }
 
-    if (CLARITY_ID && !document.getElementById("fbz-clarity-script")) {
+    if (CLARITY_ID && !window.location.search && !window.location.hash && !document.getElementById("fbz-clarity-script")) {
       const w = window as unknown as Record<string, unknown>;
       if (typeof w.clarity !== "function") {
         const fn = (...args: unknown[]) => {

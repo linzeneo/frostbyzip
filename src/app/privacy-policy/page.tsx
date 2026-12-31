@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
       <div className="mt-6 space-y-6 rounded-2xl border border-[#dfd7c7] bg-white p-6 text-sm leading-relaxed text-[#3d4a42] sm:p-8 sm:text-base">
         <section>
           <h2 className="font-display text-xl font-bold text-[#1a241e]">
-            1. Browser-Only Calculations &amp; Zero Personal Data Storage
+            1. Browser-Only Calculations
           </h2>
           <p className="mt-2">
             FrostByZip is designed as a zero-backend static web application. We do not offer user accounts, logins, or databases. When you enter a US ZIP code, adjust a frost date, calculate raised-bed soil volume, or generate an `.ics` or `.csv` schedule, all computation happens locally inside your web browser. We never store your ZIP code, custom frost dates, or crop lists on a FrostByZip server.
@@ -66,7 +66,7 @@ export default function PrivacyPolicyPage() {
               <strong>Cookie Consent Preference (`localStorage`):</strong> Remembers whether you selected <em>Accept</em> or <em>Essential Only</em> on our cookie banner.
             </li>
             <li>
-              <strong>Campaign Attribution (`sessionStorage`):</strong> Temporarily stores standard UTM referral tags (`utm_source`, `utm_medium`, `utm_campaign`) during your current browser tab session if you arrived from a link containing them.
+              <strong>Garden Plan (`localStorage`):</strong> Remembers your ZIP, zone, selected crops, and custom planning date across pages and browser restarts. Clear this site’s browser storage to remove the saved plan. UTM tag values are not retained or sent.
             </li>
           </ul>
         </section>
@@ -80,10 +80,10 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
-              <strong>Google Analytics 4 (GA4):</strong> Collects anonymized aggregate usage metrics (such as which calculator pages are visited and whether exports succeed) with IP anonymization enabled.
+              <strong>Google Analytics 4 (GA4):</strong> Collects anonymized aggregate usage metrics (such as which calculator pages are visited and whether exports succeed) with explicit production opt-in and cookie consent. Raw ZIP codes, ZIP prefixes, arbitrary labels, and query strings are excluded from application event payloads.
             </li>
             <li>
-              <strong>Microsoft Clarity:</strong> Provides aggregated usability heatmaps and interaction insights to help us fix layout issues on mobile and desktop browsers.
+              <strong>Microsoft Clarity:</strong> Provides optional usability insights with form fields and plan results masked. Local previews never load GA4 or Clarity.
             </li>
             <li>
               <strong>Google AdSense:</strong> Displays contextual or personalized advertisements. Google and its partners may use cookies (including the DoubleClick DART cookie) to serve ads based on your visits to this site and other websites.

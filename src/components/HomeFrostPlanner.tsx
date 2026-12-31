@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -43,12 +43,13 @@ import {
 } from "@/lib/exporters";
 import { trackEvent } from "@/lib/analytics";
 import { PLANNING_YEAR } from "@/lib/site";
+import { usePlanner } from "@/lib/planner-state";
 import { AdSlot } from "./AdSlot";
 
 const TIMELINE_START = `${PLANNING_YEAR}-01-01`;
-const TIMELINE_END = `${PLANNING_YEAR}-10-31`;
-const TIMELINE_TOTAL_DAYS = diffDays(TIMELINE_START, TIMELINE_END) + 1; // 304 days
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+const TIMELINE_END = `${PLANNING_YEAR}-12-31`;
+const TIMELINE_TOTAL_DAYS = diffDays(TIMELINE_START, TIMELINE_END) + 1;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function pctPosition(iso: string): number {
   const offset = diffDays(TIMELINE_START, iso);
@@ -73,31 +74,23 @@ const DEFAULT_DATES = getZoneDatesForYear(DEFAULT_ZONE, PLANNING_YEAR);
 
 export function HomeFrostPlanner() {
   const [zipInput, setZipInput] = useState(DEFAULT_ZIP);
-  const [activeZip, setActiveZip] = useState<string>(DEFAULT_ZIP);
-  const [activeZone, setActiveZone] = useState<UsdaZone>(DEFAULT_ZONE);
-  const [baseLastFrostIso, setBaseLastFrostIso] = useState<string>(
-    DEFAULT_DATES.lastSpringFrostIso
-  );
-  const [lastFrostIso, setLastFrostIso] = useState<string>(
-    DEFAULT_DATES.lastSpringFrostIso
-  );
-  const [firstFallFrostIso, setFirstFallFrostIso] = useState<string>(
-    DEFAULT_DATES.firstFallFrostIso
-  );
-  const [isCustomDate, setIsCustomDate] = useState(false);
+  const planner = usePlanner();
+  const { plan, dates, applyLookup, setDate: setLastFrostIso } = planner;
+  const { zip: activeZip, zone: activeZone, lastFrostIso, isCustom: isCustomDate, selectedIds } = plan;
+  const baseLastFrostIso = dates.lastSpringFrostIso;
+  const firstFallFrostIso = dates.firstFallFrostIso;
+  useEffect(() => setZipInput(activeZip), [activeZip]);
+  const setSelectedIds = (value: string[] | ((prev: string[]) => string[])) => planner.update({selectedIds: typeof value === "function" ? value(selectedIds) : value});
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [category, setCategory] = useState<"all" | CropCategory>("all");
   const [showSelectedOnly, setShowSelectedOnly] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
-    CROPS.filter((c) => c.defaultSelected).map((c) => c.id)
-  );
   const [copiedNotice, setCopiedNotice] = useState(false);
 
-  const profile = ZONE_FROST_PROFILES[activeZone];
-  const growingSeasonDays = profile.frostFree
-    ? 365
+  const profile = dates.profile;
+  const growingSeasonDays = profile.frostFree || isCustomDate
+    ? 0
     : Math.max(0, diffDays(lastFrostIso, firstFallFrostIso));
 
   const allSchedules = useMemo(
@@ -144,12 +137,7 @@ export function HomeFrostPlanner() {
     setLoading(true);
     try {
       const result = await lookupZipFrostData(cleaned, PLANNING_YEAR);
-      setActiveZip(result.zip);
-      setActiveZone(result.zone);
-      setBaseLastFrostIso(result.lastSpringFrostIso);
-      setLastFrostIso(result.lastSpringFrostIso);
-      setFirstFallFrostIso(result.firstFallFrostIso);
-      setIsCustomDate(false);
+      applyLookup(result);
 
       trackEvent("tool_complete", {
         tool_name: "frost_zip_lookup",
@@ -179,7 +167,7 @@ export function HomeFrostPlanner() {
   const handleManualDateChange = (nextIso: string) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(nextIso)) return;
     setLastFrostIso(nextIso);
-    setIsCustomDate(nextIso !== baseLastFrostIso);
+
     trackEvent("tool_complete", {
       tool_name: "frost_manual_override",
       success: true,
@@ -188,6 +176,7 @@ export function HomeFrostPlanner() {
   };
 
   const handleShiftDays = (delta: number) => {
+    if (!lastFrostIso) return;
     const next = addDays(lastFrostIso, delta);
     handleManualDateChange(next);
   };
@@ -199,13 +188,11 @@ export function HomeFrostPlanner() {
   };
 
   const exportList: ComputedCropSchedule[] =
-    selectedSchedules.length > 0 ? selectedSchedules : allSchedules;
+    selectedSchedules;
 
   const handleDownloadIcs = () => {
     const ics = generateIcsCalendar(exportList, {
-      zip: activeZip,
-      zone: activeZone,
-      lastFrostIso,
+      ...planner.exportContext,
     });
     downloadTextFile(
       ics,
@@ -223,9 +210,7 @@ export function HomeFrostPlanner() {
 
   const handleDownloadCsv = () => {
     const csv = generateCsvSchedule(exportList, {
-      zip: activeZip,
-      zone: activeZone,
-      lastFrostIso,
+      ...planner.exportContext,
     });
     downloadTextFile(
       csv,
@@ -254,9 +239,7 @@ export function HomeFrostPlanner() {
 
   const handleCopySchedule = async () => {
     const text = generatePlainTextSchedule(exportList, {
-      zip: activeZip,
-      zone: activeZone,
-      lastFrostIso,
+      ...planner.exportContext,
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -277,21 +260,21 @@ export function HomeFrostPlanner() {
     }
   };
 
-  const frostMarkerLeft = `${pctPosition(lastFrostIso).toFixed(2)}%`;
+  const frostMarkerLeft = `${(lastFrostIso ? pctPosition(lastFrostIso) : 0).toFixed(2)}%`;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-6 sm:px-6 sm:pt-10">
+    <div data-clarity-mask="true" className="mx-auto max-w-6xl px-4 pt-8 pb-6 sm:px-6 sm:pt-10">
       {/* Hero Header */}
       <div className="max-w-3xl">
         <div className="no-print mb-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#ebf3ee] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#1e4d3b] sm:gap-2 sm:px-3 sm:text-xs">
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>40,283 US ZIPs · USDA 2023 + NOAA Data</span>
+          <span>NOAA 1991–2020 freeze normals · 40,283 ZIP-to-zone records</span>
         </div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#1a241e] sm:text-5xl sm:leading-[1.1]">
           Last Frost Date by ZIP Code &amp; 2027 Seed Starting Schedule
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#4b5850] sm:text-lg">
-          Enter any US ZIP code—or adjust for your local microclimate—to get instant 2027 frost dates, USDA hardiness zone, and a personalized 24-crop planting calendar.
+          Look up a US ZIP for nearby NOAA 32°F freeze probabilities and a 24-crop planting plan. Station, distance and any fallback are shown with your results.
         </p>
       </div>
 
@@ -321,13 +304,13 @@ export function HomeFrostPlanner() {
                   className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5a665e]"
                   aria-hidden="true"
                 />
-                <input
+                <input data-clarity-mask="true"
                   id="zip-code-input"
                   name="zip"
                   type="text"
                   inputMode="numeric"
                   autoComplete="postal-code"
-                  maxLength={5}
+                  maxLength={32}
                   value={zipInput}
                   onChange={(e) => setZipInput(normalizeZipInput(e.target.value))}
                   placeholder="e.g. 10001"
@@ -343,7 +326,11 @@ export function HomeFrostPlanner() {
                 <span>{loading ? "Checking…" : "Look Up"}</span>
               </button>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
+            <p className="mt-3 text-sm font-semibold text-[#1e4d3b]" aria-live="polite">
+              {plan.isExample ? "Example · " : isCustomDate ? "Custom · " : plan.noaa?.station ? "NOAA · " : "Fallback · "}
+              {lastFrostIso ? formatLongDate(lastFrostIso) : "No reliable frost date"}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 lg:flex-wrap">
               <span className="shrink-0 text-xs text-[#647068]">Examples:</span>
               {EXAMPLE_ZIPS.map((ex) => {
                 const isActive = activeZip === ex.zip && !isCustomDate;
@@ -366,7 +353,8 @@ export function HomeFrostPlanner() {
           </form>
 
           {/* Manual Frost Date Override */}
-          <div className="border-t border-[#ece5d8] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          <details className="border-t border-[#ece5d8] pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+            <summary className="cursor-pointer text-sm font-semibold text-[#1e4d3b]">Advanced: local date &amp; microclimate</summary>
             <div className="flex items-center justify-between">
               <label
                 htmlFor="manual-frost-date"
@@ -378,8 +366,7 @@ export function HomeFrostPlanner() {
                 <button
                   type="button"
                   onClick={() => {
-                    setLastFrostIso(baseLastFrostIso);
-                    setIsCustomDate(false);
+                    planner.update({lastFrostIso: baseLastFrostIso, isCustom: false});
                   }}
                   className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#b85627] hover:underline"
                 >
@@ -389,12 +376,12 @@ export function HomeFrostPlanner() {
               )}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <input
+              <input data-clarity-mask="true"
                 id="manual-frost-date"
                 type="date"
                 value={lastFrostIso}
-                min={`${PLANNING_YEAR}-01-01`}
-                max={`${PLANNING_YEAR}-07-15`}
+
+
                 onChange={(e) => handleManualDateChange(e.target.value)}
                 className="rounded-xl border border-[#cfc6b4] bg-[#faf8f3] px-3.5 py-2.5 text-sm font-semibold text-[#1a241e] outline-none transition focus:border-[#1e4d3b] focus:bg-white focus:ring-2 focus:ring-[#1e4d3b]/15"
               />
@@ -416,7 +403,7 @@ export function HomeFrostPlanner() {
             <p className="mt-2 text-xs text-[#647068]">
               Cold valley, high elevation, or urban heat island? Shift ±7 days to match your backyard—or set any date for international gardens.
             </p>
-          </div>
+          </details>
         </div>
 
         {errorMsg && (
@@ -429,6 +416,16 @@ export function HomeFrostPlanner() {
         )}
       </section>
 
+      <p role="status" className="mt-4 rounded-xl bg-[#f4efe4] p-3 text-sm text-[#435048]">{planner.source}{activeZip ? ` · ZIP ${activeZip}` : ""}. Climate normals are not a forecast. Terrain, coastlines and urban heat can change local conditions. <a className="underline" href="/about/">Method &amp; sources</a></p>
+      {plan.noaa?.station?.status === "dates" && (
+        <section aria-label="NOAA freeze probabilities" className="mt-3 rounded-xl border border-[#c9ddd0] bg-white p-4 text-sm">
+          <p className="font-semibold">1991–2020 station probabilities · air temperature ≤32°F</p>
+          <p className="mt-1">The main dates use 50% probability, not a safe planting guarantee. Spring: probability of a freeze later than the date. Fall: probability of a freeze earlier than the date.</p>
+          <div className="mt-3 overflow-x-auto"><table className="w-full text-left"><thead><tr><th>Freeze risk</th><th>Spring (later)</th><th>Fall (earlier)</th></tr></thead><tbody>{[10,50,90].map((p,i) => <tr key={p}><th>{p}%</th><td>{plan.noaa?.station?.spring[i]?.replace("-", "/")}</td><td>{plan.noaa?.station?.fall[i]?.replace("-", "/")}</td></tr>)}</tbody></table></div>
+          <p className="mt-2">Source quality (spring / fall): {plan.noaa.station.quality[1]?.join(" / ")} · {plan.noaa.station.quality[4]?.join(" / ")}. S = standard, R = representative, P = provisional, E = estimated; final number = years used. No ZIP elevation correction.</p>
+          <a className="underline" href={`https://noaa-normals-pds.s3.amazonaws.com/normals-annualseasonal/1991-2020/access/${plan.noaa.station.id}.csv`}>Official station CSV</a>
+        </section>
+      )}
       {/* Instant Summary Cards */}
       <section aria-label="2027 frost summary" className="mt-6">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -439,15 +436,15 @@ export function HomeFrostPlanner() {
             </div>
             <p className="mt-2 font-display text-2xl font-bold text-[#143528]">
               {profile.frostFree && !isCustomDate
-                ? "Virtually Frost-Free"
+                ? plan.noaa?.status === "no-freeze-normal" ? "No freeze in normals" : plan.noaa?.status === "year-round-risk" ? "Year-round freeze risk" : "No reliable frost date"
                 : formatLongDate(lastFrostIso)}
             </p>
             <p className="mt-1 text-xs text-[#3b594b]">
               {isCustomDate
                 ? `Custom override (ZIP ${activeZip} default: ${formatShortDate(baseLastFrostIso)})`
                 : profile.frostFree
-                  ? `Using ${formatShortDate(lastFrostIso)} spring planting anchor`
-                  : `50% probability 32°F normal · ZIP ${activeZip}`}
+                  ? "Choose a local planning date in Advanced settings"
+                  : plan.noaa?.station ? "NOAA 50% probability of a later ≤32°F freeze" : `Zone-level rough estimate fallback · ZIP ${activeZip}`}
             </p>
           </div>
 
@@ -456,12 +453,12 @@ export function HomeFrostPlanner() {
               First Fall Frost
             </p>
             <p className="mt-2 font-display text-2xl font-bold text-[#1a241e]">
-              {profile.frostFree ? "Rare / None" : formatLongDate(firstFallFrostIso)}
+              {profile.frostFree || isCustomDate ? "Not available" : formatLongDate(firstFallFrostIso)}
             </p>
             <p className="mt-1 text-xs text-[#5a665e]">
               {profile.frostFree
-                ? "Grow cool-season greens through fall & winter"
-                : "Typical first autumn 32°F freeze"}
+                ? "No seasonal date supplied; check source status above"
+                : plan.noaa?.station ? "NOAA 50% probability of an earlier ≤32°F freeze" : "Zone-level rough estimate fallback"}
             </p>
           </div>
 
@@ -470,10 +467,10 @@ export function HomeFrostPlanner() {
               Frost-Free Growing Season
             </p>
             <p className="mt-2 font-display text-2xl font-bold text-[#1a241e]">
-              {profile.frostFree ? "330–365 days" : `${growingSeasonDays} days`}
+              {profile.frostFree || isCustomDate ? "Not available" : `~${growingSeasonDays} days`}
             </p>
             <p className="mt-1 text-xs text-[#5a665e]">
-              Between spring last frost and fall first frost
+              Difference between displayed dates; not NOAA’s independent season-length percentile. Custom dates do not establish season length.
             </p>
           </div>
 
@@ -515,10 +512,11 @@ export function HomeFrostPlanner() {
               </p>
             </div>
 
-            <div className="no-print flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
+            <div className="no-print flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-wrap">
               <button
                 type="button"
                 onClick={handleDownloadIcs}
+                disabled={!lastFrostIso || exportList.length === 0}
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1e4d3b] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#163b2d]"
               >
                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -527,6 +525,7 @@ export function HomeFrostPlanner() {
               <button
                 type="button"
                 onClick={handlePrintPdf}
+                disabled={!lastFrostIso || exportList.length === 0}
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-[#faf7f0] px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
                 <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -535,6 +534,7 @@ export function HomeFrostPlanner() {
               <button
                 type="button"
                 onClick={handleDownloadCsv}
+                disabled={!lastFrostIso || exportList.length === 0}
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -543,6 +543,7 @@ export function HomeFrostPlanner() {
               <button
                 type="button"
                 onClick={() => void handleCopySchedule()}
+                disabled={!lastFrostIso || exportList.length === 0}
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] transition hover:border-[#1e4d3b] hover:bg-[#ebf3ee]"
               >
                 {copiedNotice ? (
@@ -588,7 +589,7 @@ export function HomeFrostPlanner() {
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#324037]">
-                <input
+                <input data-clarity-mask="true"
                   type="checkbox"
                   checked={showSelectedOnly}
                   onChange={(e) => setShowSelectedOnly(e.target.checked)}
@@ -653,7 +654,7 @@ export function HomeFrostPlanner() {
               {/* Month Header */}
               <div className="grid grid-cols-[280px_1fr] items-center border-b border-[#e5dfd2] pb-2 text-xs font-semibold text-[#5a665e]">
                 <div className="pr-3">Crop &amp; Planting Dates</div>
-                <div className="grid grid-cols-10 text-center">
+                <div className="grid grid-cols-12 text-center">
                   {MONTHS.map((m) => (
                     <div key={m} className="border-l border-[#eee8db] first:border-l-0">
                       {m}
@@ -666,7 +667,7 @@ export function HomeFrostPlanner() {
               <div className="divide-y divide-[#f0eadf]">
                 {visibleSchedules.length === 0 ? (
                   <div className="py-10 text-center text-sm text-[#5a665e]">
-                    No crops match your current filter. Uncheck &ldquo;My {PLANNING_YEAR} Garden only&rdquo; or click &ldquo;Select All&rdquo;.
+                    {!lastFrostIso ? "No automatic crop schedule for this source status. Choose a local planning date in Advanced settings." : <>No crops match your current filter. Uncheck &ldquo;My {PLANNING_YEAR} Garden only&rdquo; or click &ldquo;Select All&rdquo;.</>}
                   </div>
                 ) : (
                   visibleSchedules.map((item) => {
@@ -693,7 +694,7 @@ export function HomeFrostPlanner() {
                       >
                         {/* Left Column */}
                         <div className="flex items-start gap-2.5 pr-3">
-                          <input
+                          <input data-clarity-mask="true"
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleCrop(item.crop.id)}
@@ -747,7 +748,7 @@ export function HomeFrostPlanner() {
                         {/* Timeline Bar Track */}
                         <div className="relative h-9 rounded-lg bg-[#faf8f3]">
                           {/* Month grid dividers */}
-                          <div className="pointer-events-none absolute inset-0 grid grid-cols-10">
+                          <div className="pointer-events-none absolute inset-0 grid grid-cols-12">
                             {MONTHS.map((m) => (
                               <div
                                 key={m}
@@ -812,7 +813,7 @@ export function HomeFrostPlanner() {
           {/* Print-Only Crisp Table */}
           <div className="print-only mt-4">
             <p className="mb-3 text-xs">
-              Generated by FrostByZip (https://frostbyzip.com) · ZIP {activeZip} · USDA Zone {activeZone} · Est. Last Spring Frost: {formatLongDate(lastFrostIso)}
+              Generated by FrostByZip (https://frostbyzip.com) · ZIP {activeZip} · USDA Zone {activeZone} · {planner.source} · Planning date: {formatLongDate(lastFrostIso)} · Climate normals are not a forecast; verify local conditions.
             </p>
             <table className="w-full border-collapse text-left text-xs">
               <thead>
@@ -865,6 +866,7 @@ export function HomeFrostPlanner() {
             <button
               type="button"
               onClick={handleDownloadIcs}
+                disabled={!lastFrostIso || exportList.length === 0}
               className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#1e4d3b] hover:underline"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />

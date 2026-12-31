@@ -16,7 +16,7 @@ import { buildPageMetadata } from "@/lib/site";
 
 const PAGE_TITLE = "Last Frost Date by ZIP Code (2027 Schedule) | FrostByZip";
 const PAGE_DESCRIPTION =
-  "Look up your 2027 US last spring frost date by ZIP code, check your 2023 USDA zone, and export a 24-crop seed starting calendar (.ics, CSV, PDF).";
+  "Look up NOAA 1991–2020 freeze probabilities by US ZIP, see the source station and distance, and export your 2027 seed calendar.";
 
 export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -28,7 +28,7 @@ const HOME_FAQS: FaqItem[] = [
   {
     question: "How accurate are last frost dates by US ZIP code?",
     answer:
-      "FrostByZip maps over 40,000 US ZIP codes using the official 2023 USDA Plant Hardiness Zone Map (PRISM / Oregon State University) paired with NOAA NCEI 1991–2020 30-year climate normals. Remember that an average last frost date represents a 50% historical probability—meaning half of all springs see a freeze after that date. Always check your local 10-day forecast before planting tender crops.",
+      "FrostByZip matches GeoNames ZIP centers to nearby NOAA NCEI 1991–2020 stations within 50 km for 32°F spring and fall freeze probabilities. The source station and distance are shown. Missing coverage uses an explicitly labeled rough zone fallback. Confirm local guidance, soil temperature, and weather before planting.",
   },
   {
     question: "What changed in the 2023 USDA Plant Hardiness Zone Map?",
@@ -58,7 +58,7 @@ const HOME_FAQS: FaqItem[] = [
   {
     question: "What if I live in USDA Zones 10b, 11a, or 11b where it rarely freezes?",
     answer:
-      "Zones 10b through 13b experience rare or zero annual frosts. FrostByZip flags those ZIP codes as virtually frost-free and uses a practical early-February spring anchor for warm-season planting while advising you to grow cool-season greens (lettuce, broccoli, peas) during mild fall and winter months.",
+      "Warm zones can still receive NOAA station dates when available. Zero freeze occurrence normals, year-round freeze risk and missing data are distinct; warm zone fallbacks have no invented dates. Choose a local planting date explicitly in Advanced settings to generate a custom schedule; follow local heat and rainfall guidance.",
   },
   {
     question: "Does FrostByZip store my ZIP code or garden schedule on a server?",
@@ -84,7 +84,7 @@ export default function HomePage() {
           pathname: "/",
           featureList: [
             "40,283 US ZIP code lookups mapped to USDA 2023 Plant Hardiness Zones",
-            "NOAA 1991–2020 historical last spring frost and first fall frost dates",
+            "NOAA station freeze probabilities with source and distance; labeled zone fallback",
             "Interactive 24-crop 2027 seed starting, hardening off, transplant, and direct sow timeline",
             "Manual microclimate frost date override (±7 day quick adjustments)",
             "Client-side RFC 5545 .ics calendar, CSV spreadsheet, and print-ready PDF exports",
@@ -117,7 +117,7 @@ export default function HomePage() {
               {
                 step: "Step 01",
                 title: "Look up your US ZIP code",
-                body: "Enter your 5-digit ZIP to pull your official 2023 USDA Plant Hardiness Zone and NOAA 30-year average last spring and first fall frost dates.",
+                body: "Enter a 5-digit ZIP for NOAA freeze normals from a nearby station, with distance and any fallback shown.",
               },
               {
                 step: "Step 02",
@@ -162,7 +162,7 @@ export default function HomePage() {
                 Data Methodology &amp; Microclimate Tips
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#3d4a42] sm:text-base">
-                FrostByZip pairs the <strong>2023 USDA Plant Hardiness Zone Map</strong> (produced by the PRISM Climate Group at Oregon State University covering 40,283 US ZIP codes) with spring and autumn 32°F freeze normals derived from <strong>NOAA NCEI 1991–2020 U.S. Climate Normals</strong>.
+                FrostByZip uses community ZIP-to-zone records derived from the <strong>2023 USDA Plant Hardiness Zone Map</strong>. Spring and autumn dates use <strong>NOAA NCEI 1991–2020 station freeze probabilities</strong> where a usable station is within 50 km of the ZIP center. Results identify the station and distance. Where coverage is missing, a rough editorial zone fallback is clearly labeled.
               </p>
               <p className="mt-3 text-sm leading-relaxed text-[#3d4a42] sm:text-base">
                 Remember that hardiness zones measure average extreme <em>winter</em> cold, while seed starting depends on <em>spring soil warmth</em> and late frost risk. Two cities in Zone 9a—such as Seattle and Austin—share similar winter lows, yet Seattle&apos;s cool marine springs warm soil more slowly than central Texas. That is why FrostByZip lets you override your last frost date anytime.
@@ -317,7 +317,7 @@ export default function HomePage() {
               Frequently Asked Questions
             </h2>
             <p className="mt-2 text-sm text-[#4b5850]">
-              Quick answers on USDA 2023 zones, frost probabilities, seed starting timing, and calendar exports.
+              Quick answers on USDA 2023 zones, rough frost estimates, seed starting timing, and calendar exports.
             </p>
           </div>
           <div className="mt-5">

@@ -1,11 +1,12 @@
 {
   "name": "frostbyzip",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run build:sitemap && next build",
     "build:data": "node scripts/build-zip-data.mjs",
+    "build:noaa": "python3 scripts/download-noaa.py && python3 scripts/build-noaa-data.py",
     "build:sitemap": "node scripts/generate-sitemap.mjs",
     "verify:export": "node scripts/verify-export.mjs",
     "test": "tsx --test tests/*.test.ts",

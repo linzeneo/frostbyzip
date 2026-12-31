@@ -43,7 +43,7 @@ describe("USDA 2023 Sharded ZIP Dataset", () => {
 });
 
 describe("Frost Date & Crop Schedule Math", () => {
-  it("calculates accurate NYC Zone 7b 2027 frost dates and growing season", () => {
+  it("retains labeled Zone 7b rough planning dates and growing season", () => {
     const dates = getZoneDatesForYear("7b", 2027);
     assert.equal(dates.lastSpringFrostIso, "2027-04-08");
     assert.equal(dates.firstFallFrostIso, "2027-11-03");
@@ -51,7 +51,7 @@ describe("Frost Date & Crop Schedule Math", () => {
     assert.equal(dates.profile.frostFree, false);
   });
 
-  it("marks zones 10b through 11b as virtually frost-free", () => {
+  it("withholds unreliable dates in warm zones", () => {
     for (const z of ["10b", "11a", "11b"] as UsdaZone[]) {
       assert.equal(ZONE_FROST_PROFILES[z].frostFree, true, `Zone ${z} should be frostFree`);
       assert.ok(ZONE_FROST_PROFILES[z].frostFreeNote, `Zone ${z} should include guidance note`);
@@ -75,8 +75,9 @@ describe("Frost Date & Crop Schedule Math", () => {
   });
 
   it("normalizes ZIP input cleanly", () => {
-    assert.equal(normalizeZipInput(" 10001-1234 "), "10001");
-    assert.equal(normalizeZipInput("abc98101"), "98101");
+    assert.equal(normalizeZipInput(" 02108 "), "02108");
+    assert.equal(normalizeZipInput("10001-1234"), "10001-1234");
+    assert.equal(normalizeZipInput("abc98101"), "abc98101");
   });
 });
 

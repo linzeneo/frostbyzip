@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Calendar, Check, Copy, FileSpreadsheet, Printer, Search } from "lucide-react";
 import {
@@ -24,9 +24,15 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { PLANNING_YEAR } from "@/lib/site";
 
+import { usePlanner } from "@/lib/planner-state";
+
 export function SeedCalculatorTool() {
-  const [lastFrostIso, setLastFrostIso] = useState(`${PLANNING_YEAR}-04-15`);
+  const planner = usePlanner();
+  const { lastFrostIso } = planner.plan;
+  const setLastFrostIso = planner.setDate;
+
   const [zipHelper, setZipHelper] = useState("");
+  useEffect(() => setZipHelper(planner.plan.zip), [planner.plan.zip]);
   const [zipNote, setZipNote] = useState<string | null>(null);
   const [category, setCategory] = useState<"all" | CropCategory>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,6 +42,7 @@ export function SeedCalculatorTool() {
   const schedules = useMemo(() => {
     const all = calculateAllCropSchedules(lastFrostIso);
     const filtered = all.filter((item) => {
+      if (!planner.plan.selectedIds.includes(item.crop.id)) return false;
       if (category !== "all" && item.crop.category !== category) return false;
       if (
         searchTerm.trim() &&
@@ -57,7 +64,7 @@ export function SeedCalculatorTool() {
       const bIn = b.startIndoors?.start ?? b.directSow?.start ?? "9999-12-31";
       return aIn.localeCompare(bIn);
     });
-  }, [lastFrostIso, category, searchTerm, sortBy]);
+  }, [lastFrostIso, category, searchTerm, sortBy, planner.plan.selectedIds]);
 
   const handleZipFill = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +74,7 @@ export function SeedCalculatorTool() {
 
     try {
       const res = await lookupZipFrostData(cleaned, PLANNING_YEAR);
-      setLastFrostIso(res.lastSpringFrostIso);
+      planner.applyLookup(res);
       setZipNote(`Filled from ZIP ${res.zip} (USDA Zone ${res.zone})`);
       trackEvent("tool_complete", {
         tool_name: "seed_starting_calculator",
@@ -86,7 +93,7 @@ export function SeedCalculatorTool() {
   };
 
   const handleExportIcs = () => {
-    const ics = generateIcsCalendar(schedules, { lastFrostIso });
+    const ics = generateIcsCalendar(schedules, { ...planner.exportContext });
     downloadTextFile(ics, `seed-starting-schedule-${lastFrostIso}.ics`, "text/calendar;charset=utf-8");
     trackEvent("result_download", {
       tool_name: "seed_starting_calculator",
@@ -96,7 +103,7 @@ export function SeedCalculatorTool() {
   };
 
   const handleExportCsv = () => {
-    const csv = generateCsvSchedule(schedules, { lastFrostIso });
+    const csv = generateCsvSchedule(schedules, { ...planner.exportContext });
     downloadTextFile(csv, `seed-starting-schedule-${lastFrostIso}.csv`, "text/csv;charset=utf-8");
     trackEvent("result_download", {
       tool_name: "seed_starting_calculator",
@@ -107,7 +114,7 @@ export function SeedCalculatorTool() {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(generatePlainTextSchedule(schedules, { lastFrostIso }));
+      await navigator.clipboard.writeText(generatePlainTextSchedule(schedules, { ...planner.exportContext }));
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
       trackEvent("result_copy", { tool_name: "seed_starting_calculator", success: true });
@@ -121,7 +128,8 @@ export function SeedCalculatorTool() {
   };
 
   return (
-    <div className="space-y-6">
+    <div data-clarity-mask="true" className="space-y-6">
+      <p className="text-sm text-[#526057]">{planner.source}. Showing crops selected in My Garden on the home page. Climate normals are not a weather forecast. {lastFrostIso ? "" : "Set a local planting date to generate a custom schedule."}</p>
       {/* Controls */}
       <section className="no-print rounded-2xl border border-[#dfd7c7] bg-white p-5 shadow-xs sm:p-6">
         <div className="grid gap-5 md:grid-cols-12 md:items-end">
@@ -133,12 +141,12 @@ export function SeedCalculatorTool() {
               Your 2027 Last Spring Frost Date
             </label>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <input
+              <input data-clarity-mask="true"
                 id="seed-calc-frost-date"
                 type="date"
                 value={lastFrostIso}
-                min={`${PLANNING_YEAR}-01-01`}
-                max={`${PLANNING_YEAR}-07-15`}
+
+
                 onChange={(e) => {
                   if (e.target.value) {
                     setLastFrostIso(e.target.value);
@@ -167,7 +175,7 @@ export function SeedCalculatorTool() {
               </button>
             </div>
             <p className="mt-2 text-xs text-[#5a665e]">
-              Active anchor: <strong className="text-[#1a241e]">{formatLongDate(lastFrostIso)}</strong>
+              {planner.source}: <strong className="text-[#1a241e]">{formatLongDate(lastFrostIso)}</strong>
               {zipNote ? ` · ${zipNote}` : ""}
             </p>
           </div>
@@ -180,11 +188,11 @@ export function SeedCalculatorTool() {
               Or Auto-Fill From US ZIP Code
             </label>
             <div className="mt-2 flex gap-2">
-              <input
+              <input data-clarity-mask="true"
                 id="seed-calc-zip"
                 type="text"
                 inputMode="numeric"
-                maxLength={5}
+                maxLength={32}
                 value={zipHelper}
                 onChange={(e) => setZipHelper(normalizeZipInput(e.target.value))}
                 placeholder="Enter 5-digit ZIP (e.g. 60601)"
@@ -204,7 +212,7 @@ export function SeedCalculatorTool() {
         {/* Search, Filter, Sort, Export */}
         <div className="mt-5 flex flex-col gap-3 border-t border-[#ece5d8] pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <input
+            <input data-clarity-mask="true"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -239,6 +247,7 @@ export function SeedCalculatorTool() {
             <button
               type="button"
               onClick={handleExportIcs}
+              disabled={!lastFrostIso || schedules.length === 0}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e4d3b] px-3 py-2 text-xs font-semibold text-white hover:bg-[#163b2d]"
             >
               <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -247,6 +256,7 @@ export function SeedCalculatorTool() {
             <button
               type="button"
               onClick={handleExportCsv}
+              disabled={!lastFrostIso || schedules.length === 0}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] hover:bg-[#ebf3ee]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
@@ -255,6 +265,7 @@ export function SeedCalculatorTool() {
             <button
               type="button"
               onClick={() => void handleCopy()}
+              disabled={!lastFrostIso || schedules.length === 0}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b4] bg-white px-3 py-2 text-xs font-semibold text-[#1a241e] hover:bg-[#ebf3ee]"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-[#1e4d3b]" /> : <Copy className="h-3.5 w-3.5" />}

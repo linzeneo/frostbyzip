@@ -515,5 +515,6 @@ export function calculateAllCropSchedules(
   lastFrostIso: string,
   crops: CropSpec[] = CROPS
 ): ComputedCropSchedule[] {
+  if (!lastFrostIso) return [];
   return crops.map((crop) => calculateCropSchedule(crop, lastFrostIso));
 }

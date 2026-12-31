@@ -28,7 +28,7 @@ export function buildWebSiteJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      "Free US Last Frost Date & 2027 Seed Starting Schedule Calculator powered by USDA 2023 Plant Hardiness Zone data and NOAA 1991–2020 climate normals.",
+      "Free US Last Frost Date & 2027 Seed Starting Schedule Calculator using community ZIP-to-hardiness-zone records and editorial rough frost estimates, or a custom planning date.",
   };
 }
 

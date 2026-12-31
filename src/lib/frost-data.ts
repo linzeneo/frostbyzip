@@ -1,4 +1,5 @@
 import { PLANNING_YEAR } from "./site";
+import { lookupNoaa, type NoaaMatch } from "./noaa";
 
 export type UsdaZone =
   | "1a" | "1b"
@@ -23,18 +24,16 @@ export interface MonthDay {
 export interface ZoneFrostProfile {
   zone: UsdaZone;
   minTempF: string;
-  lastSpringFrost: MonthDay;
-  firstFallFrost: MonthDay;
+  lastSpringFrost: MonthDay | null;
+  firstFallFrost: MonthDay | null;
   frostFree: boolean;
   frostFreeNote?: string;
   exampleCities: string;
 }
 
-/**
- * Historical average last spring frost & first fall frost dates by USDA 2023 Plant Hardiness Zone.
- * Derived from NOAA NCEI 1991–2020 U.S. Climate Normals (50% probability 32°F / 0°C freeze thresholds)
- * aligned to USDA 2023 PHZM zones. Zones 10b–13b are rarely or virtually frost-free; their spring date
- * serves as a practical spring planting anchor for warm-season crop timelines.
+/** Editorial zone-level planning approximations retained from V1.
+ * USDA zones describe winter minimum temperature, not frost dates.
+ * No NOAA station observations or probability statistics are used here.
  */
 export const ZONE_FROST_PROFILES: Record<UsdaZone, ZoneFrostProfile> = {
   "1a": {
@@ -192,71 +191,71 @@ export const ZONE_FROST_PROFILES: Record<UsdaZone, ZoneFrostProfile> = {
   "10b": {
     zone: "10b",
     minTempF: "35°F to 40°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 28 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Rarely freezes (0–2 light frosts in a typical decade). Feb 1 is used as a practical spring planting anchor; grow cool-season greens from fall through early spring.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "Los Angeles, CA; San Diego, CA; Fort Lauderdale, FL",
   },
   "11a": {
     zone: "11a",
     minTempF: "40°F to 45°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Virtually frost-free year-round. Dates below anchor to a Feb 1 spring warm-season window; avoid peak summer heat for tomatoes and cool-season crops.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "Miami, FL; Honolulu Outskirts, HI",
   },
   "11b": {
     zone: "11b",
     minTempF: "45°F to 50°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Virtually frost-free subtropical climate. Use Feb 1 as your spring warm-season target and shift cool-season crops to Oct–Feb.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "Key West, FL; Coastal Hawaii",
   },
   "12a": {
     zone: "12a",
     minTempF: "50°F to 55°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Frost-free tropical climate (365-day growing season). Schedule warm-season plantings around wet/dry seasons rather than freeze risk.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "Honolulu, HI; Inland Puerto Rico",
   },
   "12b": {
     zone: "12b",
     minTempF: "55°F to 60°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Frost-free tropical climate (365-day growing season). Schedule plantings around seasonal heat and rainfall.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "San Juan, PR; Coastal Hawaii",
   },
   "13a": {
     zone: "13a",
     minTempF: "60°F to 65°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Frost-free tropical climate (365-day growing season). Focus on heat-tolerant varieties and wet/dry season timing.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "Coastal Puerto Rico",
   },
   "13b": {
     zone: "13b",
     minTempF: "65°F to 70°F",
-    lastSpringFrost: { month: 2, day: 1 },
-    firstFallFrost: { month: 12, day: 31 },
+    lastSpringFrost: null,
+    firstFallFrost: null,
     frostFree: true,
     frostFreeNote:
-      "Frost-free equatorial/tropical climate (365-day growing season). Plan around rainfall and heat stress.",
+      "No reliable frost dates are available from this zone approximation. Winter hardiness alone cannot establish frost absence. Choose a local planting date explicitly to generate a custom schedule; consult local extension guidance for heat and rainfall seasons.",
     exampleCities: "US Virgin Islands & Warm Coastal PR",
   },
 };
@@ -290,11 +289,15 @@ export function toIsoDate(year: number, month: number, day: number): string {
   return `${year}-${m}-${d}`;
 }
 
+export function isValidIsoDate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso;
+}
+
 export function parseIsoDate(iso: string): { year: number; month: number; day: number } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
-  if (!match) {
-    return { year: PLANNING_YEAR, month: 4, day: 15 };
-  }
+  if (!match || !isValidIsoDate(iso)) throw new Error("INVALID_DATE");
   return {
     year: Number(match[1]),
     month: Number(match[2]),
@@ -322,11 +325,13 @@ export function diffDays(startIso: string, endIso: string): number {
 }
 
 export function formatShortDate(iso: string): string {
+  if (!iso) return "Not available";
   const { month, day } = parseIsoDate(iso);
   return `${MONTHS_SHORT[month - 1]} ${day}`;
 }
 
 export function formatLongDate(iso: string, includeYear = true): string {
+  if (!iso) return "Not available";
   const { year, month, day } = parseIsoDate(iso);
   return includeYear
     ? `${MONTHS_LONG[month - 1]} ${day}, ${year}`
@@ -334,16 +339,19 @@ export function formatLongDate(iso: string, includeYear = true): string {
 }
 
 export function formatDateRange(startIso: string, endIso: string): string {
+  if (!startIso || !endIso) return "Set a local planning date";
   const s = parseIsoDate(startIso);
   const e = parseIsoDate(endIso);
-  if (s.month === e.month && s.year === e.year) {
+  if (s.month === e.month && s.year === e.year && s.year === PLANNING_YEAR) {
     return `${MONTHS_SHORT[s.month - 1]} ${s.day}–${e.day}`;
   }
+  if (s.year !== e.year || s.year !== PLANNING_YEAR) return `${MONTHS_SHORT[s.month - 1]} ${s.day}, ${s.year} – ${MONTHS_SHORT[e.month - 1]} ${e.day}, ${e.year}`;
   return `${MONTHS_SHORT[s.month - 1]} ${s.day} – ${MONTHS_SHORT[e.month - 1]} ${e.day}`;
 }
 
 export function getZoneDatesForYear(zone: UsdaZone, year = PLANNING_YEAR) {
   const profile = ZONE_FROST_PROFILES[zone];
+  if (profile.frostFree || !profile.lastSpringFrost || !profile.firstFallFrost) return { profile, lastSpringFrostIso: "", firstFallFrostIso: "", growingSeasonDays: 0 };
   const lastSpringFrostIso = toIsoDate(
     year,
     profile.lastSpringFrost.month,
@@ -355,18 +363,19 @@ export function getZoneDatesForYear(zone: UsdaZone, year = PLANNING_YEAR) {
     profile.firstFallFrost.day
   );
   const growingSeasonDays = profile.frostFree
-    ? 365
+    ? 0
     : Math.max(0, diffDays(lastSpringFrostIso, firstFallFrostIso));
 
   return {
     profile,
-    lastSpringFrostIso,
-    firstFallFrostIso,
+    lastSpringFrostIso: profile.frostFree ? "" : lastSpringFrostIso,
+    firstFallFrostIso: profile.frostFree ? "" : firstFallFrostIso,
     growingSeasonDays,
   };
 }
 
 export interface ZipLookupResult {
+  noaa?: NoaaMatch;
   zip: string;
   zone: UsdaZone;
   profile: ZoneFrostProfile;
@@ -378,7 +387,7 @@ export interface ZipLookupResult {
 const shardCache = new Map<string, Record<string, string>>();
 
 export function normalizeZipInput(raw: string): string {
-  return raw.replace(/\D/g, "").slice(0, 5);
+  return raw.trim();
 }
 
 export async function lookupZipFrostData(
@@ -404,16 +413,40 @@ export async function lookupZipFrostData(
   }
 
   const rawZone = shard[zip];
-  if (!rawZone || !(rawZone in ZONE_FROST_PROFILES)) {
+  if (!Object.hasOwn(shard, zip) || !rawZone || !Object.hasOwn(ZONE_FROST_PROFILES, rawZone)) {
     throw new Error("ZIP_NOT_FOUND");
   }
 
   const zone = rawZone as UsdaZone;
   const dates = getZoneDatesForYear(zone, year);
+  const noaa = await lookupNoaa(zip);
 
   return {
     zip,
     zone,
     ...dates,
+    ...getNoaaDates(noaa, zone, year),
+    noaa,
   };
+}
+
+export function getNoaaDates(noaa: NoaaMatch | undefined, zone: UsdaZone, year = PLANNING_YEAR) {
+  const base = getZoneDatesForYear(zone, year);
+  const station = noaa?.station;
+  if (!station) return base;
+  const lastSpringFrostIso = station.status === "dates" ? normalDateIso(station.spring[1], "spring", year) : "";
+  const firstFallFrostIso = station.status === "dates" ? normalDateIso(station.fall[1], "fall", year) : "";
+  return { profile: { ...base.profile, frostFree: !lastSpringFrostIso, frostFreeNote: station.status === "no-freeze-normal" ? "NOAA reports zero annual 32°F freeze occurrence and a 365-day freeze-free normal. This is not a promise of no future frost. Choose a local planting date to create a schedule." : station.status === "year-round-risk" ? "NOAA flags year-round freeze risk (V); seasonal freeze dates cannot be computed. Choose a locally appropriate planning date." : undefined }, lastSpringFrostIso, firstFallFrostIso,
+    growingSeasonDays: lastSpringFrostIso && firstFallFrostIso ? Math.max(0, diffDays(lastSpringFrostIso, firstFallFrostIso)) : 0 };
+}
+
+/** Normals use a cold season split at July 31; warm stations can wrap New Year. */
+export function normalDateIso(monthDay: string | null | undefined, season: "spring" | "fall", year = PLANNING_YEAR): string {
+  if (!monthDay) return "";
+  const month = Number(monthDay.slice(0, 2));
+  const dateYear = year + (season === "spring" && month >= 8 ? -1 : season === "fall" && month <= 7 ? 1 : 0);
+  const iso = `${dateYear}-${monthDay}`;
+  if (isValidIsoDate(iso)) return iso;
+  // Preserve the original MM/DD in the probability table; calendar anchors use Feb 28.
+  return monthDay === "02-29" ? `${dateYear}-02-28` : "";
 }

@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+.cache/
+__pycache__/
 .pnp
 .pnp.*
 
@@ -14,7 +16,8 @@ out/
 .env.test.local
 .env.production.local
 
-# Debug & OS files
+# Debug, QA artifacts & OS files
+reports/
 npm-debug.log*
 .DS_Store
 *.tsbuildinfo

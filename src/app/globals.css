@@ -70,3 +70,13 @@
     text-decoration: none !important;
   }
 }
+
+/* Keep flexible form fields inside narrow mobile viewports. */
+input { min-width: 0; max-width: 100%; }
+@media (max-width: 639px) {
+  input, select { font-size: 16px !important; }
+  button { touch-action: manipulation; }
+  details > summary { min-height: 44px; padding-block: 10px; }
+}
+
+button:disabled { cursor: not-allowed; opacity: 0.5; }

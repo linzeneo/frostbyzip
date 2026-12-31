@@ -14,7 +14,7 @@ import { buildPageMetadata } from "@/lib/site";
 
 const PAGE_TITLE = "USDA Zone 3–10 Planting Calendar (2027) | FrostByZip";
 const PAGE_DESCRIPTION =
-  "Interactive 2027 month-by-month planting calendar for USDA Hardiness Zones 3a to 10b. See what to start indoors, transplant, and direct sow.";
+  "Explore your 2027 monthly planting calendar from NOAA ZIP freeze normals, zone fallbacks or custom dates. Export reminders for your selected crops.";
 
 export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -26,12 +26,12 @@ const CALENDAR_FAQS: FaqItem[] = [
   {
     question: "How is a USDA Plant Hardiness Zone planting calendar built?",
     answer:
-      "Each USDA zone (3a through 10b) maps to a NOAA 30-year average last spring frost window. From that anchor, FrostByZip schedules indoor seed starting, outdoor transplanting, and direct sowing across every month from January through October.",
+      "Each zone uses an editorial rough planning anchor, not a measured frost normal. Crop windows are calculated from that anchor or your custom date. USDA winter zones cannot determine local frost timing.",
   },
   {
     question: "Which USDA zones have the longest vegetable growing season?",
     answer:
-      "Zones 9a, 9b, 10a, and 10b enjoy 265 to 365 frost-free days, enabling two warm-season tomato/pepper cycles plus winter salad gardens. Zones 3a–5b have shorter 110–168 day seasons where indoor seed starting makes the biggest difference.",
+      "Warmer winter zones do not guarantee a particular frost-free season. This calendar uses rough editorial anchors where available, or your custom planning date. For zones 10b and warmer, supply a local date explicitly; heat and rainfall may matter more than freezing.",
   },
   {
     question: "Why should I still check my ZIP code instead of only a broad zone?",

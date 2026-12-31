@@ -5,7 +5,7 @@ import { CONTACT_EMAIL, buildPageMetadata } from "@/lib/site";
 
 const PAGE_TITLE = "Terms of Use & Climate Data Disclaimer | FrostByZip";
 const PAGE_DESCRIPTION =
-  "Read FrostByZip terms of use and climate disclaimer. Historical frost dates are 30-year averages; always verify local 10-day weather forecasts.";
+  "Read FrostByZip terms and data limits. Frost dates are rough zone estimates, while custom dates are user supplied. Verify local weather before planting.";
 
 export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -50,7 +50,7 @@ export default function TermsPage() {
             Important Weather &amp; Frost Probability Disclaimer
           </h2>
           <p className="mt-2 text-[#46362c]">
-            All spring last frost dates, fall first frost dates, USDA Plant Hardiness Zones, and crop planting windows provided by FrostByZip are <strong>historical 30-year climate averages</strong>—not real-time weather forecasts. An average last spring frost date reflects roughly a 50% historical probability of a 32°F freeze occurring after that date. Local elevation, cold air drainage, coastal winds, and year-to-year weather swings can produce late freezes weeks after the historical average. <strong>Always verify your local 10-day weather forecast</strong> before transplanting frost-sensitive plants outdoors.
+            FrostByZip provides <strong>NOAA 1991–2020 station freeze probability normals</strong>, labeled editorial zone fallbacks, crop offsets, and schedules based on a date you choose explicitly. USDA hardiness zones measure average annual extreme winter minimum temperatures and cannot establish local frost dates. Station matches use approximate ZIP centers and distance; they do not correct for terrain or local elevation. No weather prediction or NOAA endorsement is supplied. Missing data, no-freeze normals and year-round freeze risk have different meanings. Where no reliable date is available, automatic schedules are withheld. Custom dates do not establish an autumn frost date or a frost-free season length. Check local extension guidance, soil temperatures, and current weather before planting.
           </p>
         </section>
 
@@ -68,7 +68,7 @@ export default function TermsPage() {
             2. Limitation of Liability
           </h2>
           <p className="mt-2">
-            FrostByZip and its contributors are not liable for crop loss, frost damage, seed failure, soil purchasing overages, or any direct or indirect damages resulting from reliance on historical frost estimates or calculator outputs.
+            FrostByZip and its contributors are not liable for crop loss, frost damage, seed failure, soil purchasing overages, or any direct or indirect damages resulting from reliance on rough zone frost estimates or calculator outputs.
           </p>
         </section>
 

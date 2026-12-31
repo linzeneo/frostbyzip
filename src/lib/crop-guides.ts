@@ -27,7 +27,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "tomatoes",
     seoTitle: "When to Plant Tomatoes by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Calculate your exact 2027 tomato indoor seed start, hardening off, and outdoor transplant dates by US ZIP code using USDA 2023 frost data.",
+      "Plan 2027 tomatoes seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Tomatoes by ZIP Code (2027 Schedule)",
     lead:
       "Tomatoes are frost-tender warm-season crops that reward patience. Starting seeds 6 to 8 weeks before your last spring frost and transplanting once nighttime lows hold above 50°F produces sturdy, early-fruiting plants.",
@@ -77,7 +77,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "peppers",
     seoTitle: "When to Plant Peppers by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Find your exact 2027 pepper seed-starting and transplant dates by ZIP code. Covers bell and hot peppers, heat mats, soil temps, and frost safety.",
+      "Plan 2027 peppers seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Peppers by ZIP Code (2027 Schedule)",
     lead:
       "Bell, jalapeño, and superhot peppers grow slower than tomatoes and crave steady warmth from germination through fruiting. Starting seeds 8 to 10 weeks before last frost gives peppers the head start they need.",
@@ -121,7 +121,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "lettuce",
     seoTitle: "When to Plant Lettuce by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Get your exact 2027 lettuce indoor start and direct sow dates by US ZIP code. Learn cold-hardiness limits, succession sowing, and bolt prevention.",
+      "Plan 2027 lettuce seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Lettuce by ZIP Code (2027 Schedule)",
     lead:
       "Lettuce is one of the earliest, easiest crops you can harvest in spring. Because seeds germinate in 40°F soil and young plants shrug off light frosts, you can start harvesting salads weeks before tomato season begins.",
@@ -165,7 +165,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "cucumbers",
     seoTitle: "When to Plant Cucumbers by ZIP Code 2027 | FrostByZip",
     seoDescription:
-      "Calculate your 2027 cucumber direct-sow and indoor start dates by ZIP code. Includes soil temperature targets, trellis tips, and transplant care.",
+      "Plan 2027 cucumbers seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Cucumbers by ZIP Code (2027 Schedule)",
     lead:
       "Cucumbers race from seed to crisp harvest in under two months once garden soil warms up. Wait until frost danger has passed and soil hits 65°F for fast germination and vigorous vines.",
@@ -209,7 +209,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "basil",
     seoTitle: "When to Plant Basil by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Check your 2027 basil seed starting, transplant, and direct sow dates by US ZIP code. Learn cold sensitivity thresholds and pinching tips for bushy plants.",
+      "Plan 2027 basil seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Basil by ZIP Code (2027 Schedule)",
     lead:
       "Sweet basil is strictly a heat-loving summer herb—even chilly 45°F spring nights can blacken leaves and stall growth. Timing your planting 2 weeks after last frost keeps plants lush and aromatic.",
@@ -253,7 +253,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "broccoli",
     seoTitle: "When to Plant Broccoli by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Find your 2027 broccoli indoor start and spring transplant dates by US ZIP code. Beat summer bolting with cool-season brassica frost timing.",
+      "Plan 2027 broccoli seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Broccoli by ZIP Code (2027 Schedule)",
     lead:
       "Broccoli is a frost-hardy brassica that forms tight, sweet heads in cool spring and fall weather. Getting seedlings outdoors 2 to 4 weeks before your last spring frost ensures heads mature before hot summer weather triggers bolting.",
@@ -297,7 +297,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "carrots",
     seoTitle: "When to Plant Carrots by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "See your exact 2027 carrot direct-sow planting window by US ZIP code. Learn soil prep, moisture tricks for 14-day germination, and thinning spacing.",
+      "Plan 2027 carrots seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Carrots by ZIP Code (2027 Schedule)",
     lead:
       "Carrots thrive in cool spring soil and always perform best when direct sown where they will grow. Because carrot seeds germinate slowly over 10 to 21 days, planting early while spring soil stays damp makes sprouting much easier.",
@@ -341,7 +341,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "zucchini",
     seoTitle: "When to Plant Zucchini by ZIP Code (2027) | FrostByZip",
     seoDescription:
-      "Calculate your 2027 zucchini direct-sow and indoor start dates by ZIP code. Covers soil warmth, spacing, pollination, and squash vine borer defense.",
+      "Plan 2027 zucchini seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Zucchini by ZIP Code (2027 Schedule)",
     lead:
       "Zucchini is one of the highest-yielding crops in a backyard garden, often producing tender squash in just 50 days from seed. Plant once frost risk is completely gone and soil temperatures climb past 65°F.",
@@ -385,7 +385,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "beans",
     seoTitle: "When to Plant Bush Beans by ZIP (2027) | FrostByZip",
     seoDescription:
-      "Calculate your exact 2027 bush and pole bean direct-sow dates by US ZIP code. Learn minimum soil temp (60°F), succession sowing, and harvest tips.",
+      "Plan 2027 beans seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Bush Beans by ZIP Code (2027 Schedule)",
     lead:
       "Green bush beans are fast, dependable warm-season producers that thrive when direct sown straight into warm soil. Wait until frost has passed and soil hits 60°F—cold wet ground is the #1 cause of failed bean germination.",
@@ -429,7 +429,7 @@ export const CROP_GUIDES: Record<string, CropGuideContent> = {
     cropId: "peas",
     seoTitle: "When to Plant Sugar Snap Peas by ZIP (2027) | FrostByZip",
     seoDescription:
-      "Get your exact 2027 sugar snap and snow pea direct-sow dates by US ZIP code. Plant 4–6 weeks before last frost for crisp, sweet spring pods.",
+      "Plan 2027 peas seed starting and outdoor planting by ZIP using rough zone estimates or a custom date. Includes soil temperatures and growing guidance.",
     h1: "When to Plant Sugar Snap Peas by ZIP Code (2027 Schedule)",
     lead:
       "Sugar snap peas love cool spring mornings and germinate reliably in chilly 40°F soil. Planting 4 to 6 weeks before your last spring frost lets vines flower and fill crisp pods before early summer heat shuts them down.",

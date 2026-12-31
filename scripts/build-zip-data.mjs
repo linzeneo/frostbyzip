@@ -16,6 +16,7 @@
  */
 
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -128,6 +129,12 @@ async function main() {
       {
         dataset: "2023 USDA Plant Hardiness Zone Map (PRISM / Oregon State University)",
         sourceUrl: SOURCE_URL,
+        sourceType: "Community derivative, not the official USDA map",
+        sourceVintage: "2023 (upstream declaration)",
+        generatedAt: new Date().toISOString(),
+        sourceCsvSha256: createHash("sha256").update(csvText).digest("hex"),
+        frostDates: "Editorial zone-level rough estimates; no NOAA station normals or probabilities.",
+        postalValidation: "No authoritative postal validity or ZIP type classification.",
         totalZips: totalValid,
         shards: shardStats,
       },

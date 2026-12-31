@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Look up your US last spring frost date by ZIP code, check your 2023 USDA hardiness zone, and build a 24-crop 2027 seed starting calendar.",
+    "Look up rough frost planning estimates by ZIP, check your USDA hardiness zone, and build a 2027 seed calendar from zone estimates or a custom date.",
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   icons: {

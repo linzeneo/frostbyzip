@@ -4,6 +4,8 @@
  */
 
 import fs from "node:fs";
+import nextEnv from "@next/env";
+nextEnv.loadEnvConfig(process.cwd());
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,3 +57,5 @@ ${entries}
 const outPath = path.join(ROOT, "public", "sitemap.xml");
 fs.writeFileSync(outPath, xml, "utf8");
 console.log(`Generated ${outPath} with ${ROUTES.length} canonical URLs.`);
+
+fs.writeFileSync(path.join(ROOT, "public", "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);

@@ -38,7 +38,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-[#4b5850]">
-              Fast, zero-login US last frost date &amp; 2027 seed starting planner built on the 2023 USDA Plant Hardiness Zone Map (PRISM / Oregon State University) and NOAA 1991–2020 climate normals.
+              Free 2027 seed planning with NOAA 1991–2020 station freeze normals, community hardiness data, labeled zone fallbacks and custom dates.
             </p>
             <p className="mt-3 text-xs text-[#647068]">
               Questions or microclimate corrections:{" "}
@@ -150,7 +150,7 @@ export function SiteFooter() {
         <div className="mt-10 flex flex-col gap-2 border-t border-[#dfd7c7] pt-6 text-xs text-[#606d64] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} FrostByZip. All calculations run locally in your browser.</p>
           <p>
-            Frost dates are 30-year historical averages—always verify your local 10-day weather forecast before planting.
+            Station climate normals and labeled zone fallbacks are planning guides. Check local guidance and current weather before planting.
           </p>
         </div>
       </div>

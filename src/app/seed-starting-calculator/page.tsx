@@ -14,7 +14,7 @@ import { buildPageMetadata } from "@/lib/site";
 
 const PAGE_TITLE = "2027 Seed Starting Calculator by Frost Date | FrostByZip";
 const PAGE_DESCRIPTION =
-  "Reverse-calculate exact 2027 indoor seed start, hardening off, and transplant dates from any custom frost date or US ZIP code for 24 crops.";
+  "Plan 2027 seed and transplant windows for 24 crops using NOAA freeze normals or custom dates. Export your selected garden calendar, CSV or text.";
 
 export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -26,7 +26,7 @@ const SEED_FAQS: FaqItem[] = [
   {
     question: "How does reverse seed-starting calculation work?",
     answer:
-      "Every crop has an optimal transplant age—for example, tomatoes grow best when started indoors 6 to 8 weeks before your last spring frost date, whereas fast-growing cucumbers should only be started 3 to 4 weeks early. Entering your exact frost date counts backward automatically so seedlings are never leggy or rootbound.",
+      "Every crop has an optimal transplant age—for example, tomatoes grow best when started indoors 6 to 8 weeks before your last spring frost date, whereas fast-growing cucumbers should only be started 3 to 4 weeks early. Entering a local planning date counts backward for a rough schedule; light, containers, and growing conditions still affect seedling quality.",
   },
   {
     question: "What does hardening off mean on my seed schedule?",

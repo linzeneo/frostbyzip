@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Calendar, Search } from "lucide-react";
 import {
@@ -29,29 +29,31 @@ const MONTHS_META = [
   { num: 8, name: "August" },
   { num: 9, name: "September" },
   { num: 10, name: "October" },
+  { num: 11, name: "November" },
+  { num: 12, name: "December" },
 ];
 
-function overlapsMonth(startIso: string, endIso: string, monthNum: number): boolean {
-  const s = parseIsoDate(startIso);
-  const e = parseIsoDate(endIso);
-  const startMonth = s.year < PLANNING_YEAR ? 1 : s.month;
-  const endMonth = e.year > PLANNING_YEAR ? 12 : e.month;
-  return monthNum >= startMonth && monthNum <= endMonth;
+export function overlapsMonth(startIso: string, endIso: string, monthNum: number): boolean {
+  const monthStart = `${PLANNING_YEAR}-${String(monthNum).padStart(2, "0")}-01`;
+  const monthEnd = new Date(Date.UTC(PLANNING_YEAR, monthNum, 0)).toISOString().slice(0, 10);
+  return startIso <= monthEnd && endIso >= monthStart;
 }
 
+import { usePlanner } from "@/lib/planner-state";
+
 export function PlantingCalendarTool() {
-  const [selectedZone, setSelectedZone] = useState<UsdaZone>("7b");
+  const planner = usePlanner();
+  const selectedZone = planner.plan.zone;
+
   const [zipInput, setZipInput] = useState("");
   const [zipMsg, setZipMsg] = useState<string | null>(null);
 
-  const zoneDates = useMemo(
-    () => getZoneDatesForYear(selectedZone, PLANNING_YEAR),
-    [selectedZone]
-  );
+  useEffect(() => setZipInput(planner.plan.zip), [planner.plan.zip]);
+  const zoneDates = { ...planner.dates, lastSpringFrostIso: planner.plan.lastFrostIso };
 
   const schedules = useMemo(
-    () => calculateAllCropSchedules(zoneDates.lastSpringFrostIso),
-    [zoneDates.lastSpringFrostIso]
+    () => calculateAllCropSchedules(zoneDates.lastSpringFrostIso).filter(s => planner.plan.selectedIds.includes(s.crop.id)),
+    [zoneDates.lastSpringFrostIso, planner.plan.selectedIds]
   );
 
   const monthlyMatrix = useMemo(() => {
@@ -82,7 +84,7 @@ export function PlantingCalendarTool() {
   }, [schedules]);
 
   const handleZonePick = (zone: UsdaZone) => {
-    setSelectedZone(zone);
+    planner.update({noaa: undefined, zone, zip: "", lastFrostIso: getZoneDatesForYear(zone).lastSpringFrostIso, isCustom: false, isExample: false});
     setZipMsg(null);
     trackEvent("tool_complete", {
       tool_name: "usda_planting_calendar",
@@ -97,17 +99,8 @@ export function PlantingCalendarTool() {
     trackEvent("tool_start", { tool_name: "usda_planting_calendar" });
     try {
       const res = await lookupZipFrostData(cleaned, PLANNING_YEAR);
-      const clampedZone: UsdaZone = MAIN_CALENDAR_ZONES.includes(res.zone)
-        ? res.zone
-        : res.zone.startsWith("1") || res.zone.startsWith("2")
-          ? "3a"
-          : "10b";
-      setSelectedZone(clampedZone);
-      setZipMsg(
-        clampedZone === res.zone
-          ? `ZIP ${res.zip} is USDA Zone ${res.zone}`
-          : `ZIP ${res.zip} is Zone ${res.zone} (showing closest Zone ${clampedZone} matrix)`
-      );
+      planner.applyLookup(res);
+      setZipMsg(`ZIP ${res.zip} is USDA Zone ${res.zone}`);
       trackEvent("tool_complete", {
         tool_name: "usda_planting_calendar",
         zone: res.zone,
@@ -125,8 +118,7 @@ export function PlantingCalendarTool() {
 
   const handleDownloadZoneIcs = () => {
     const ics = generateIcsCalendar(schedules, {
-      zone: selectedZone,
-      lastFrostIso: zoneDates.lastSpringFrostIso,
+      ...planner.exportContext,
     });
     downloadTextFile(
       ics,
@@ -142,7 +134,8 @@ export function PlantingCalendarTool() {
   };
 
   return (
-    <div className="space-y-6">
+    <div data-clarity-mask="true" className="space-y-6">
+      <p className="text-sm text-[#526057]">{planner.source}. Showing My Garden crops. ZIP lookups use matched NOAA station normals when available; selecting a zone uses a rough editorial fallback. {planner.plan.lastFrostIso ? "" : "Set a local planting date on the home or seed calculator page to generate a custom plan."}</p>
       {/* Zone Selector Card */}
       <section className="no-print rounded-2xl border border-[#dfd7c7] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -179,11 +172,11 @@ export function PlantingCalendarTool() {
               Not sure of your zone?
             </label>
             <div className="mt-2 flex gap-2">
-              <input
+              <input data-clarity-mask="true"
                 id="calendar-zip-input"
                 type="text"
                 inputMode="numeric"
-                maxLength={5}
+                maxLength={32}
                 value={zipInput}
                 onChange={(e) => setZipInput(normalizeZipInput(e.target.value))}
                 placeholder="Enter ZIP"
@@ -210,14 +203,14 @@ export function PlantingCalendarTool() {
             <p className="mt-0.5 text-xs text-[#3b594b]">
               Est. Last Spring Frost:{" "}
               <strong>
-                {zoneDates.profile.frostFree
-                  ? "Rare / Virtually Frost-Free (Feb 1 Spring Anchor)"
+                {zoneDates.profile.frostFree && !planner.plan.isCustom
+                  ? "No reliable frost date"
                   : formatLongDate(zoneDates.lastSpringFrostIso)}
               </strong>{" "}
               · First Fall Frost:{" "}
               <strong>
-                {zoneDates.profile.frostFree
-                  ? "Rare"
+                {zoneDates.profile.frostFree || planner.plan.isCustom
+                  ? "Not available"
                   : formatLongDate(zoneDates.firstFallFrostIso)}
               </strong>{" "}
               · Example cities: {zoneDates.profile.exampleCities}
@@ -226,6 +219,7 @@ export function PlantingCalendarTool() {
           <button
             type="button"
             onClick={handleDownloadZoneIcs}
+            disabled={!zoneDates.lastSpringFrostIso || schedules.length === 0}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#1e4d3b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#163b2d]"
           >
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -234,6 +228,11 @@ export function PlantingCalendarTool() {
         </div>
       </section>
 
+      {schedules.some(s => s.startIndoors && s.startIndoors.start < `${PLANNING_YEAR}-01-01`) && (
+        <p className="rounded-xl border border-[#dfd7c7] bg-white p-4 text-sm">
+          Earlier-year seed starts: {schedules.filter(s => s.startIndoors && s.startIndoors.start < `${PLANNING_YEAR}-01-01`).map(s => `${s.crop.name}: ${s.startIndoors!.start} to ${s.startIndoors!.end}`).join("; ")}. The monthly grid below shows {PLANNING_YEAR} only.
+        </p>
+      )}
       {/* Month-by-Month Matrix */}
       <section aria-label={`Zone ${selectedZone} monthly planting calendar`} className="grid gap-4 md:grid-cols-2">
         {monthlyMatrix.map((m) => {
@@ -312,8 +311,8 @@ export function PlantingCalendarTool() {
               <tr className="border-b border-[#e5dfd2] bg-[#f6f1e6] text-xs font-semibold uppercase tracking-wider text-[#4b5850]">
                 <th className="px-3 py-2.5">USDA Zone</th>
                 <th className="px-3 py-2.5">Winter Min Temp</th>
-                <th className="px-3 py-2.5">Avg Last Spring Frost</th>
-                <th className="px-3 py-2.5">Avg First Fall Frost</th>
+                <th className="px-3 py-2.5">Rough Spring Estimate</th>
+                <th className="px-3 py-2.5">Rough Fall Estimate</th>
                 <th className="px-3 py-2.5">Season Length</th>
                 <th className="px-3 py-2.5">Example US Cities</th>
               </tr>
@@ -333,16 +332,16 @@ export function PlantingCalendarTool() {
                     <td className="px-3 py-2.5 text-xs text-[#4b5850]">{info.profile.minTempF}</td>
                     <td className="px-3 py-2.5 text-xs text-[#1a241e]">
                       {info.profile.frostFree
-                        ? "Rare / Frost-Free"
+                        ? "No reliable frost dates"
                         : formatLongDate(info.lastSpringFrostIso, false)}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-[#1a241e]">
                       {info.profile.frostFree
-                        ? "Rare"
+                        ? "Not available"
                         : formatLongDate(info.firstFallFrostIso, false)}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-[#4b5850]">
-                      {info.profile.frostFree ? "330+ days" : `${info.growingSeasonDays} days`}
+                      {info.profile.frostFree ? "Not available" : `${info.growingSeasonDays} days`}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-[#5a665e]">{info.profile.exampleCities}</td>
                   </tr>

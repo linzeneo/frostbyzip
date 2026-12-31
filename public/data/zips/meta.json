@@ -53,5 +53,12 @@
       "count": 4104,
       "sizeKb": 53.4
     }
-  ]
+  ],
+  "sourceType": "Community derivative, not the official USDA map",
+  "sourceVintage": "2023 (upstream declaration)",
+  "verifiedOn": "2026-12-31",
+  "upstreamCsvSha256": "c96d0e017b86bf652348774dcb2ccb0f96a0ebba78546e082a291af133613b97",
+  "verification": "All 40283 ZIP-to-zone entries matched upstream CSV; postal type and current USPS validity not verified.",
+  "frostDates": "Editorial zone-level rough estimates retained from V1; no NOAA station normals, freeze probabilities, or forecasts.",
+  "stationMatching": "Not implemented: no audited distance, elevation, station completeness or ZIP representativeness selection."
 }

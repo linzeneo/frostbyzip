@@ -1,4 +1,4 @@
-import { SITE_SLUG } from "./site";
+import { ALL_CANONICAL_ROUTES, SITE_SLUG } from "./site";
 
 export type AnalyticsEventName =
   | "tool_start"
@@ -87,44 +87,26 @@ export function detectDevice(): "mobile" | "tablet" | "desktop" {
   return "desktop";
 }
 
-export function captureUtmParams(): UtmParams {
-  if (typeof window === "undefined") return {};
+// Arbitrary URL tags can contain personal data. Do not retain or forward their values.
+export function captureUtmParams(): UtmParams { return {}; }
 
-  let stored: UtmParams = {};
-  try {
-    const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
-    if (raw) stored = JSON.parse(raw) as UtmParams;
-  } catch {
-    // ignore
+export function sanitizeAnalyticsParams(params: AnalyticsEventParams): AnalyticsEventParams {
+  const safe: AnalyticsEventParams = {};
+  const allowed = ["tool_name", "success", "error_code", "latency_ms", "format", "crop", "zone"];
+  for (const key of allowed) {
+    const value = params[key];
+    if (typeof value === "boolean" || typeof value === "number") safe[key] = value;
+    else if (typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value) && !/\d{5}/.test(value)) safe[key] = value;
   }
-
-  const search = new URLSearchParams(window.location.search);
-  const keys: Array<keyof UtmParams> = [
-    "utm_source",
-    "utm_medium",
-    "utm_campaign",
-    "utm_content",
-    "utm_term",
-  ];
-
-  let updated = false;
-  for (const key of keys) {
-    const val = search.get(key);
-    if (val) {
-      stored[key] = val;
-      updated = true;
-    }
-  }
-
-  if (updated) {
-    try {
-      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(stored));
-    } catch {
-      // ignore
-    }
-  }
-
-  return stored;
+  return safe;
+}
+export function analyticsPagePath(): string {
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  return ALL_CANONICAL_ROUTES.some(route => route.path === path) ? path : "/not-found";
+}
+export function analyticsEnabled(): boolean {
+  return typeof window !== "undefined" && process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" &&
+    !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) && getConsentStatus() === "accepted";
 }
 
 export function trackEvent(
@@ -132,8 +114,7 @@ export function trackEvent(
   params: AnalyticsEventParams = {}
 ): RecordedAnalyticsEvent {
   const utm = captureUtmParams();
-  const pagePath =
-    typeof window !== "undefined" ? window.location.pathname : "/";
+  const pagePath = analyticsPagePath();
 
   const payload: RecordedAnalyticsEvent = {
     event: eventName,
@@ -142,7 +123,7 @@ export function trackEvent(
     page_path: pagePath,
     device: detectDevice(),
     ...utm,
-    ...params,
+    ...sanitizeAnalyticsParams(params),
   };
 
   if (typeof window !== "undefined") {
@@ -154,11 +135,12 @@ export function trackEvent(
       window.__fbzEvents.splice(0, window.__fbzEvents.length - MAX_BUFFER_EVENTS);
     }
 
-    if (typeof window.gtag === "function" && getConsentStatus() === "accepted") {
+    if (typeof window.gtag === "function" && analyticsEnabled()) {
       const { event: _ev, timestamp: _ts, ...gtagProps } = payload;
       window.gtag("event", eventName, gtagProps);
     }
   }
 
+  if (analyticsEnabled() && typeof window.clarity === "function") window.clarity("event", eventName);
   return payload;
 }

@@ -72,7 +72,7 @@ export default async function CropGuidePage({
           pathname,
           featureList: [
             `2027 ${crop.name} planting dates by 5-digit US ZIP code`,
-            "USDA 2023 Plant Hardiness Zone frost lookup",
+            "ZIP-to-hardiness-zone lookup with rough editorial frost estimates",
             "Custom frost date override and .ics calendar reminder export",
           ],
         })}

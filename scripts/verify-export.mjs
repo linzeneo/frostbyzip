@@ -11,6 +11,8 @@
  */
 
 import fs from "node:fs";
+import nextEnv from "@next/env";
+nextEnv.loadEnvConfig(process.cwd());
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -202,7 +204,21 @@ for (const check of SPOT_CHECKS) {
   );
 }
 
-console.log(`\nVerified ${EXPECTED_ROUTES.length} HTML pages, robots.txt, sitemap.xml, ads.txt, og-image.svg, and ${totalZips.toLocaleString()} US ZIP codes across 10 shards.`);
+// NOAA assets must be part of the static export and match the audited source tree.
+for (const name of [...Array.from({length:10}, (_,i)=>`${i}.json`), "stations.json", "meta.json", "source-fields.csv"]) {
+  const exported = path.join(OUT_DIR, "data/noaa", name);
+  const source = path.join(ROOT, "public/data/noaa", name);
+  assert(fs.existsSync(exported), `Missing NOAA static asset ${name}`);
+  if (fs.existsSync(exported)) assert(fs.readFileSync(exported).equals(fs.readFileSync(source)), `Stale NOAA asset ${name}`);
+}
+const noaaMetaPath = path.join(OUT_DIR, "data/noaa/meta.json");
+if (fs.existsSync(noaaMetaPath)) {
+  const meta = JSON.parse(fs.readFileSync(noaaMetaPath,"utf8"));
+  assert(meta.zipDenominator === totalZips, "NOAA coverage denominator differs from ZIP dataset");
+  assert(Object.values(meta.zipCounts).reduce((a,b)=>a+b,0) === totalZips, "NOAA coverage counts do not sum to denominator");
+  console.log(`NOAA paired dates: ${meta.zipCounts.dates}/${meta.zipDenominator}; no-freeze normals: ${meta.zipCounts["no-freeze-normal"]}; year-round risk: ${meta.zipCounts["year-round-risk"]}.`);
+}
+console.log(`\nVerified ${EXPECTED_ROUTES.length} HTML pages, robots.txt, sitemap.xml, ads.txt, og-image.svg, and ${totalZips.toLocaleString()} US ZIP codes across 10 shards, plus NOAA static assets.`);
 
 if (errors.length > 0) {
   console.error(`\nFAILED with ${errors.length} error(s):`);
