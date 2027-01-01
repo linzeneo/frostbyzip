@@ -50,6 +50,9 @@ export const UTM_STORAGE_KEY = "fbz_utm_params_v1";
 export const DEFAULT_GA_MEASUREMENT_ID = "G-6WY2HYX10Q";
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || DEFAULT_GA_MEASUREMENT_ID;
+export const DEFAULT_CLARITY_PROJECT_ID = "1020bjm7bwh";
+export const CLARITY_PROJECT_ID =
+  process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || DEFAULT_CLARITY_PROJECT_ID;
 const MAX_BUFFER_EVENTS = 100;
 
 declare global {

@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { JsonLd } from "@/components/JsonLd";
-import { GA_MEASUREMENT_ID } from "@/lib/analytics";
+import { CLARITY_PROJECT_ID, GA_MEASUREMENT_ID } from "@/lib/analytics";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -65,6 +65,11 @@ export default function RootLayout({
               {`window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}window.gtag=window.gtag||gtag;if(!["localhost","127.0.0.1","::1"].includes(window.location.hostname)){try{window.gtag("js",new Date());window.gtag("config",${JSON.stringify(GA_MEASUREMENT_ID)},{anonymize_ip:true});}catch(e){}}`}
             </Script>
           </>
+        )}
+        {CLARITY_PROJECT_ID && (
+          <Script id="fbz-clarity-script" strategy="afterInteractive">
+            {`if(!["localhost","127.0.0.1","::1"].includes(window.location.hostname)){try{(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];if(y&&y.parentNode){y.parentNode.insertBefore(t,y);}})(window,document,"clarity","script",${JSON.stringify(CLARITY_PROJECT_ID)});}catch(e){}}`}
+          </Script>
         )}
         <JsonLd data={buildOrganizationJsonLd()} />
         <JsonLd data={buildWebSiteJsonLd()} />

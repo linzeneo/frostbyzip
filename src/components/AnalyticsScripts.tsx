@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  CLARITY_PROJECT_ID,
   GA_MEASUREMENT_ID,
   analyticsEnabled,
   analyticsPagePath,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/analytics";
 
 const GA_ID = GA_MEASUREMENT_ID;
-const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || "";
+const CLARITY_ID = CLARITY_PROJECT_ID;
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "";
 
 function injectScriptOnce(id: string, src: string, attrs?: Record<string, string>) {
