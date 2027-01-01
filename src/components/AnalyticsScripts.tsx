@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { analyticsEnabled, analyticsPagePath, captureUtmParams, getConsentStatus, type CookieConsentStatus } from "@/lib/analytics";
+import {
+  GA_MEASUREMENT_ID,
+  analyticsEnabled,
+  analyticsPagePath,
+  captureUtmParams,
+  getConsentStatus,
+  type CookieConsentStatus,
+} from "@/lib/analytics";
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
+const GA_ID = GA_MEASUREMENT_ID;
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || "";
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "";
 
@@ -39,15 +46,24 @@ export function AnalyticsScripts() {
   useEffect(() => {
     if (consent !== "accepted" || !analyticsEnabled()) return;
 
-    if (GA_ID) {
+    if (GA_ID && !document.getElementById("fbz-ga4-script")) {
       window.dataLayer = window.dataLayer || [];
       if (!window.gtag) {
         window.gtag = function gtag(...args: unknown[]) {
           window.dataLayer?.push(args);
         };
       }
-      window.gtag("js", new Date());
-      window.gtag("config", GA_ID, { anonymize_ip: true, page_location: window.location.origin + analyticsPagePath(), page_referrer: "", send_page_view: true });
+      try {
+        window.gtag("js", new Date());
+        window.gtag("config", GA_ID, {
+          anonymize_ip: true,
+          page_location: window.location.origin + analyticsPagePath(),
+          page_referrer: "",
+          send_page_view: true,
+        });
+      } catch {
+        // Ignore ad-blocker or third-party script errors
+      }
       injectScriptOnce(
         "fbz-ga4-script",
         `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`

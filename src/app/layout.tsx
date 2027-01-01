@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { JsonLd } from "@/components/JsonLd";
+import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -52,6 +54,18 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-[#faf7f0] text-[#1a241e] antialiased">
+        {GA_MEASUREMENT_ID && (
+          <>
+            <Script
+              id="fbz-ga4-script"
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
+              strategy="afterInteractive"
+            />
+            <Script id="fbz-ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}window.gtag=window.gtag||gtag;if(!["localhost","127.0.0.1","::1"].includes(window.location.hostname)){try{window.gtag("js",new Date());window.gtag("config",${JSON.stringify(GA_MEASUREMENT_ID)},{anonymize_ip:true});}catch(e){}}`}
+            </Script>
+          </>
+        )}
         <JsonLd data={buildOrganizationJsonLd()} />
         <JsonLd data={buildWebSiteJsonLd()} />
         <AnalyticsScripts />

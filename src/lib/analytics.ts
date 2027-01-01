@@ -47,6 +47,9 @@ export interface RecordedAnalyticsEvent extends AnalyticsEventParams {
 
 export const CONSENT_STORAGE_KEY = "fbz_cookie_consent_v1";
 export const UTM_STORAGE_KEY = "fbz_utm_params_v1";
+export const DEFAULT_GA_MEASUREMENT_ID = "G-6WY2HYX10Q";
+export const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || DEFAULT_GA_MEASUREMENT_ID;
 const MAX_BUFFER_EVENTS = 100;
 
 declare global {
@@ -105,8 +108,12 @@ export function analyticsPagePath(): string {
   return ALL_CANONICAL_ROUTES.some(route => route.path === path) ? path : "/not-found";
 }
 export function analyticsEnabled(): boolean {
-  return typeof window !== "undefined" && process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" &&
-    !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) && getConsentStatus() === "accepted";
+  return (
+    typeof window !== "undefined" &&
+    process.env.NEXT_PUBLIC_ENABLE_ANALYTICS !== "false" &&
+    !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) &&
+    getConsentStatus() === "accepted"
+  );
 }
 
 export function trackEvent(
@@ -136,11 +143,21 @@ export function trackEvent(
     }
 
     if (typeof window.gtag === "function" && analyticsEnabled()) {
-      const { event: _ev, timestamp: _ts, ...gtagProps } = payload;
-      window.gtag("event", eventName, gtagProps);
+      try {
+        const { event: _ev, timestamp: _ts, ...gtagProps } = payload;
+        window.gtag("event", eventName, gtagProps);
+      } catch {
+        // Ignore ad-blocker or third-party script errors
+      }
     }
   }
 
-  if (analyticsEnabled() && typeof window.clarity === "function") window.clarity("event", eventName);
+  if (analyticsEnabled() && typeof window.clarity === "function") {
+    try {
+      window.clarity("event", eventName);
+    } catch {
+      // Ignore ad-blocker or third-party script errors
+    }
+  }
   return payload;
 }
